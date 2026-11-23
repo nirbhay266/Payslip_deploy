@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block content %}
+<h3 class="mb-3">My Payslips</h3>
+<div class="card shadow-sm"><div class="table-responsive">
+<table class="table table-hover align-middle mb-0">
+  <thead class="table-light"><tr><th>Month</th><th class="text-end">Gross</th>
+    <th class="text-end">Deduction</th><th class="text-end">Net</th><th class="text-center">Status</th><th></th></tr></thead>
+  <tbody>
+  {% for s in slips %}
+    <tr>
+      <td>{{ month_name(s.month) }} {{ s.year }}</td>
+      <td class="text-end">{{ s.gross | money }}</td>
+      <td class="text-end text-danger">{{ s.deduction | money }}</td>
+      <td class="text-end fw-bold">{{ s.net | money }}</td>
+      <td class="text-center">
+        {% if s.status=='paid' %}<span class="badge bg-success">Paid</span>
+        {% else %}<span class="badge bg-warning text-dark">Processing</span>{% endif %}
+      </td>
+      <td class="text-end text-nowrap">
+        <a href="{{ url_for('view_payslip', ps_id=s.id) }}" class="btn btn-sm btn-outline-secondary">View</a>
+        <a href="{{ url_for('payslip_pdf', ps_id=s.id) }}" class="btn btn-sm btn-outline-primary">PDF</a>
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="6" class="text-center text-muted py-4">No payslips yet.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div></div>
+{% endblock %}

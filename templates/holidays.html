@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block content %}
+<h3 class="mb-3">Company Holidays</h3>
+<p class="text-muted">No pay is deducted on these dates (paid holiday). Saturday &amp; Sunday are already off, so only add festival/extra holidays here.</p>
+<div class="row g-4">
+  <div class="col-md-5">
+    <div class="card shadow-sm"><div class="card-body">
+      <h6>Add Holiday</h6>
+      <form method="post">
+        <div class="mb-2"><label class="form-label">Date</label>
+          <input type="date" name="date" class="form-control" required></div>
+        <div class="mb-2"><label class="form-label">Name (e.g. Diwali)</label>
+          <input name="name" class="form-control" required></div>
+        <button class="btn btn-primary btn-sm">Add</button>
+      </form>
+      <hr>
+      <h6>Quick load</h6>
+      <p class="small text-muted mb-2">Load the standard national holidays (fixed dates). Add festivals (Holi, Diwali, etc.) manually since their dates change every year.</p>
+      <form method="post" action="{{ url_for('load_standard_holidays') }}" class="d-flex gap-2">
+        <input type="number" name="year" class="form-control form-control-sm" style="width:110px"
+               value="{{ current_year }}" min="2020" max="2100">
+        <button class="btn btn-outline-primary btn-sm">Load Indian Holidays</button>
+      </form>
+    </div></div>
+  </div>
+  <div class="col-md-7">
+    <div class="card shadow-sm"><div class="table-responsive">
+    <table class="table mb-0">
+      <thead class="table-light"><tr><th>Date</th><th>Holiday</th><th></th></tr></thead>
+      <tbody>
+      {% for h in holidays %}
+        <tr>
+          <td>{{ h.date.strftime('%d-%b-%Y (%a)') }}</td>
+          <td>{{ h.name }}</td>
+          <td class="text-end">
+            <form method="post" action="{{ url_for('delete_holiday', hid=h.id) }}"
+                  data-confirm="Delete this holiday?">
+              <button class="btn btn-sm btn-outline-danger">Delete</button>
+            </form>
+          </td>
+        </tr>
+      {% else %}
+        <tr><td colspan="3" class="text-center text-muted py-3">No holidays.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    </div></div>
+  </div>
+</div>
+{% endblock %}

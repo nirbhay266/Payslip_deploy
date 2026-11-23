@@ -1,0 +1,240 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+  <h3 class="mb-0">Payroll - {{ month_name(month) }} {{ year }}</h3>
+  <form class="d-flex gap-2" method="get">
+    <select name="month" class="form-select form-select-sm" style="width:auto">
+      {% for m in range(1,13) %}
+        <option value="{{ m }}" {% if m==month %}selected{% endif %}>{{ month_name(m) }}</option>
+      {% endfor %}
+    </select>
+    <select name="year" class="form-select form-select-sm" style="width:auto">
+      {% for y in range(today.year-3, 2045) %}
+        <option value="{{ y }}" {% if y==year %}selected{% endif %}>{{ y }}</option>
+      {% endfor %}
+    </select>
+    <button class="btn btn-sm btn-outline-secondary">Go</button>
+  </form>
+</div>
+
+<div class="d-flex flex-wrap gap-2 mb-3 align-items-center">
+  <form method="post" class="m-0"
+        data-confirm="Generate/update payslips for all employees this month? (Paid slips stay safe)">
+    <input type="hidden" name="action" value="generate">
+    <input type="hidden" name="month" value="{{ month }}">
+    <input type="hidden" name="year" value="{{ year }}">
+    <button class="btn btn-primary">⚙ Generate / Recalculate Payslips</button>
+  </form>
+  <div class="vr d-none d-md-block"></div>
+  <a class="btn btn-outline-success"
+     href="{{ url_for('payroll_export', year=year, month=month, kind='register') }}">
+    ⬇ Payroll (Excel)
+  </a>
+  <a class="btn btn-outline-success"
+     href="{{ url_for('payroll_export', year=year, month=month, kind='bank') }}">
+    🏦 Bank Transfer Sheet
+  </a>
+</div>
+
+<div class="card shadow-sm"><div class="table-responsive">
+<table class="table table-hover align-middle mb-0">
+  <thead class="table-light">
+    <tr><th>Employee</th><th class="text-end">Gross</th><th class="text-center">Present</th>
+        <th class="text-center">Paid Leave</th><th class="text-center">Absent/LOP</th>
+        <th class="text-center">Half</th><th class="text-end">Deduction</th>
+        <th class="text-end">Net</th><th class="text-center">Status</th><th></th></tr>
+  </thead>
+  <tbody>
+  {% for emp, s in rows %}
+    <tr>
+      <td><b>{{ emp.name }}</b><br><span class="small text-muted">{{ emp.emp_code }}</span></td>
+      {% if s %}
+      <td class="text-end">{{ s.gross | money }}</td>
+      <td class="text-center">{{ s.present_days }}</td>
+      <td class="text-center">{{ s.paid_leave_days }}</td>
+      <td class="text-center">{{ s.absent_days }}</td>
+      <td class="text-center">{{ s.half_days }}</td>
+      <td class="text-end text-danger">{{ s.deduction | money }}</td>
+      <td class="text-end fw-bold">{{ s.net | money }}</td>
+      <td class="text-center">
+        {% if s.status=='paid' %}
+          <span class="badge bg-success">Paid</span>
+          {% if s.paid_at %}<div class="small text-muted">{{ s.paid_at.strftime('%d-%b-%Y') }}</div>{% endif %}
+          {% if s.payment_ref %}<div class="small">Ref: {{ s.payment_ref }}{% if s.payment_mode %} ({{ s.payment_mode }}){% endif %}</div>{% endif %}
+          {% if s.payment_proof %}<a class="small" href="{{ url_for('payment_proof', ps_id=s.id) }}" target="_blank">proof</a>{% endif %}
+        {% else %}<span class="badge bg-warning text-dark">Generated</span>{% endif %}
+      </td>
+      <td class="text-end text-nowrap">
+        <a href="{{ url_for('view_payslip', ps_id=s.id) }}" class="btn btn-sm btn-outline-secondary">View</a>
+        <a href="{{ url_for('payslip_pdf', ps_id=s.id) }}" class="btn btn-sm btn-outline-primary">PDF</a>
+        <form method="post" action="{{ url_for('email_payslip', ps_id=s.id) }}" class="d-inline"
+              data-confirm="Email this payslip to {{ emp.email }}?">
+          <button class="btn btn-sm btn-outline-info">
+            {% if s.emailed_at %}Re-send{% else %}Email{% endif %}
+          </button>
+        </form>
+        <button type="button" class="btn btn-sm btn-outline-warning" data-bs-toggle="modal" data-bs-target="#adj{{ emp.id }}">
+          + Bonus/Allow.{% if adj_map.get(emp.id) %} ({{ adj_map.get(emp.id)|length }}){% endif %}
+        </button>
+        {% if s.status!='paid' %}
+        <button type="button" class="btn btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#pay{{ s.id }}">Mark Paid</button>
+        {% else %}
+        <form method="post" action="{{ url_for('unmark_paid', ps_id=s.id) }}" class="d-inline"
+              data-confirm="Revert this payslip to Generated? Payment details (ref/mode/proof) will be cleared.">
+          <button type="submit" class="btn btn-sm btn-outline-danger">Unmark Paid</button>
+        </form>
+        {% endif %}
+      </td>
+      {% else %}
+      <td class="text-end text-muted">-</td>
+      <td class="text-center text-muted">-</td>
+      <td class="text-center text-muted">-</td>
+      <td class="text-center text-muted">-</td>
+      <td class="text-center text-muted">-</td>
+      <td class="text-end text-muted">-</td>
+      <td class="text-end text-muted">-</td>
+      <td class="text-center"><span class="badge bg-light text-dark border">Not generated</span></td>
+      <td class="text-end text-nowrap">
+        <button type="button" class="btn btn-sm btn-outline-warning" data-bs-toggle="modal" data-bs-target="#adj{{ emp.id }}">
+          + Bonus/Allow.{% if adj_map.get(emp.id) %} ({{ adj_map.get(emp.id)|length }}){% endif %}
+        </button>
+        <div class="small text-muted mt-1">Then click "Generate"</div>
+      </td>
+      {% endif %}
+    </tr>
+  {% else %}
+    <tr><td colspan="10" class="text-center text-muted py-4">
+      No active employees. Add employees first.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div></div>
+
+{# Mark Paid modals kept OUTSIDE the table (valid HTML, reliable submit) #}
+{% for emp, s in rows %}
+  {% if s and s.status != 'paid' %}
+  <div class="modal fade" id="pay{{ s.id }}" tabindex="-1">
+    <div class="modal-dialog">
+      <form method="post" action="{{ url_for('mark_paid', ps_id=s.id) }}" enctype="multipart/form-data" class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Mark Paid — {{ emp.name }} ({{ month_name(month) }} {{ year }})</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <p class="text-muted small mb-3">Net pay: <b>{{ s.net | money }}</b> to <b>{{ emp.bank_name or 'bank' }}</b>
+             A/C {{ emp.bank_account or '-' }}</p>
+          <div class="mb-2">
+            <label class="form-label">Payment Date</label>
+            <input type="date" name="payment_date" class="form-control" value="{{ today.isoformat() }}">
+          </div>
+          <div class="mb-2">
+            <label class="form-label">Payment Mode</label>
+            <select name="payment_mode" class="form-select">
+              {% for o in ['NEFT','IMPS','RTGS','UPI','Cheque','Cash'] %}
+                <option value="{{ o }}">{{ o }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="mb-2">
+            <label class="form-label">Payment Reference / UTR No.</label>
+            <input name="payment_ref" class="form-control" placeholder="e.g. bank UTR / transaction no.">
+          </div>
+          <div class="mb-1">
+            <label class="form-label">Payment Proof (optional screenshot)</label>
+            <input type="file" name="payment_proof" class="form-control" accept=".png,.jpg,.jpeg,.pdf">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-success">Confirm Paid{% if auto_email %} &amp; Email{% endif %}</button>
+        </div>
+      </form>
+    </div>
+  </div>
+  {% endif %}
+{% endfor %}
+
+{# Bonus / Allowance (ad-hoc earnings) modals - one per employee #}
+{% for emp, s in rows %}
+  <div class="modal fade" id="adj{{ emp.id }}" tabindex="-1">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Bonus / Allowance — {{ emp.name }} ({{ month_name(month) }} {{ year }})</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          {% set adjs = adj_map.get(emp.id) %}
+          {% if adjs %}
+          <table class="table table-sm align-middle mb-3">
+            <thead class="table-light"><tr><th>Earning</th><th class="text-end">Amount</th><th></th></tr></thead>
+            <tbody>
+              {% for a in adjs %}
+              <tr>
+                <td>{{ a.label }}{% if not a.taxable %} <span class="badge bg-secondary">non-taxable</span>{% endif %}
+                  {% if a.note %}<div class="small text-muted">{{ a.note }}</div>{% endif %}</td>
+                <td class="text-end">{{ a.amount | money }}</td>
+                <td class="text-end">
+                  <form method="post" action="{{ url_for('delete_adjustment', adj_id=a.id) }}"
+                        data-confirm="Remove this earning and update the payslip?">
+                    <button class="btn btn-sm btn-outline-danger">Remove</button>
+                  </form>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+          {% else %}
+          <p class="text-muted small mb-3">No extra earnings yet. Add one below.</p>
+          {% endif %}
+
+          <form method="post" action="{{ url_for('add_adjustment') }}" class="border-top pt-3">
+            <input type="hidden" name="employee_id" value="{{ emp.id }}">
+            <input type="hidden" name="year" value="{{ year }}">
+            <input type="hidden" name="month" value="{{ month }}">
+            <div class="row g-2">
+              <div class="col-sm-7">
+                <label class="form-label small mb-1">Type</label>
+                <select name="label" class="form-select form-select-sm adj-label">
+                  {% for l in adj_labels %}<option value="{{ l }}">{{ l }}</option>{% endfor %}
+                </select>
+              </div>
+              <div class="col-sm-5">
+                <label class="form-label small mb-1">Amount (INR)</label>
+                <input type="number" step="0.01" min="0" name="amount" class="form-control form-control-sm" required>
+              </div>
+              <div class="col-12 adj-custom d-none">
+                <label class="form-label small mb-1">Custom label</label>
+                <input name="label_custom" class="form-control form-control-sm" placeholder="e.g. Festival Bonus">
+              </div>
+              <div class="col-12">
+                <label class="form-label small mb-1">Note (optional)</label>
+                <input name="note" class="form-control form-control-sm" placeholder="reason / reference">
+              </div>
+              <div class="col-12 form-check ms-2 mt-2">
+                <input type="checkbox" class="form-check-input" name="taxable" id="tax{{ emp.id }}" checked>
+                <label class="form-check-label small" for="tax{{ emp.id }}">Taxable</label>
+              </div>
+            </div>
+            <div class="text-end mt-3">
+              <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Close</button>
+              <button type="submit" class="btn btn-primary btn-sm">Add Earning</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endfor %}
+
+<script>
+  document.querySelectorAll('.adj-label').forEach(function (sel) {
+    function toggleCustom() {
+      var box = sel.closest('form').querySelector('.adj-custom');
+      if (box) { box.classList.toggle('d-none', sel.value !== 'Other'); }
+    }
+    sel.addEventListener('change', toggleCustom);
+    toggleCustom();
+  });
+</script>
+{% endblock %}

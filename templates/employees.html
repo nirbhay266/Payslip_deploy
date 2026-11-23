@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+  <h3 class="mb-0">Employees <span class="badge bg-secondary" id="empCount">{{ employees|length }}</span></h3>
+  <div class="d-flex gap-2 flex-wrap">
+    <form method="get" action="{{ url_for('employee_by_code') }}" class="d-flex gap-1">
+      <input type="text" name="code" class="form-control form-control-sm" style="min-width:150px"
+             placeholder="Employee code..." title="Open full report by employee code">
+      <button class="btn btn-outline-info btn-sm text-nowrap">Report</button>
+    </form>
+    <input type="search" id="empSearch" class="form-control form-control-sm" style="min-width:200px"
+           placeholder="Search name / code / dept / email...">
+    <a href="{{ url_for('employee_form') }}" class="btn btn-primary btn-sm text-nowrap">+ Add Employee</a>
+  </div>
+</div>
+<div class="card shadow-sm"><div class="table-responsive">
+<table class="table table-hover align-middle mb-0" id="empTable">
+  <thead class="table-light">
+    <tr><th>Code</th><th>Name</th><th>Email</th><th>Dept</th><th class="text-end">Gross</th>
+        <th class="text-center">CL</th><th class="text-center">EL</th><th>Role</th><th></th></tr>
+  </thead>
+  <tbody>
+  {% for e in employees %}
+    <tr class="emp-row">
+      <td>{{ e.emp_code }}</td>
+      <td>{{ e.name }} {% if not e.active %}<span class="badge bg-secondary">inactive</span>{% endif %}</td>
+      <td class="small">{{ e.email }}</td>
+      <td>{{ e.department or '-' }}</td>
+      <td class="text-end">{{ e.gross | money }}</td>
+      <td class="text-center">{{ e.cl_balance }}</td>
+      <td class="text-center">{{ e.el_balance }}</td>
+      <td>{% if e.role=='admin' %}<span class="badge bg-dark">admin</span>{% else %}employee{% endif %}</td>
+      <td class="text-nowrap">
+        <a href="{{ url_for('employee_detail', emp_id=e.id) }}" class="btn btn-sm btn-outline-info">View</a>
+        {% if e.role != 'admin' %}<a href="{{ url_for('admin_timesheet', emp_id=e.id) }}" class="btn btn-sm btn-outline-warning">Timesheet</a>{% endif %}
+        <a href="{{ url_for('employee_form', emp_id=e.id) }}" class="btn btn-sm btn-outline-secondary">Edit</a>
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="9" class="text-center text-muted py-4">No employees yet. Click "Add Employee".</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div></div>
+<script>
+(function(){
+  var box = document.getElementById('empSearch');
+  var rows = Array.prototype.slice.call(document.querySelectorAll('#empTable tbody tr.emp-row'));
+  var count = document.getElementById('empCount');
+  if(!box) return;
+  box.addEventListener('input', function(){
+    var q = box.value.toLowerCase().trim();
+    var shown = 0;
+    rows.forEach(function(r){
+      var match = r.innerText.toLowerCase().indexOf(q) !== -1;
+      r.style.display = match ? '' : 'none';
+      if(match) shown++;
+    });
+    count.textContent = shown;
+  });
+})();
+</script>
+{% endblock %}

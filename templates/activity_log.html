@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+  <h3 class="mb-0">Activity Log</h3>
+  <span class="text-muted small">Showing {{ shown }} of {{ total }} recorded action(s) &middot; newest first &middot; times in UTC</span>
+</div>
+
+<div class="card shadow-sm mb-3"><div class="card-body">
+  <form method="get" action="{{ url_for('activity_log') }}" autocomplete="off" class="row g-2 align-items-end">
+    <div class="col-md-3">
+      <label class="form-label small mb-1">Action</label>
+      <select name="action" class="form-select form-select-sm">
+        <option value="">All actions</option>
+        {% for a in actions %}
+          <option value="{{ a }}" {% if a==f_action %}selected{% endif %}>{{ a }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-3">
+      <label class="form-label small mb-1">Who (name / code)</label>
+      <input name="actor" value="{{ f_actor }}" class="form-control form-control-sm" placeholder="e.g. Admin">
+    </div>
+    <div class="col-md-4">
+      <label class="form-label small mb-1">Search details / target</label>
+      <input name="q" value="{{ f_q }}" class="form-control form-control-sm" placeholder="e.g. July, Bonus, employee name">
+    </div>
+    <div class="col-md-2 d-grid gap-2">
+      <button type="submit" class="btn btn-primary btn-sm">Filter</button>
+      <a href="{{ url_for('activity_log') }}" class="btn btn-outline-secondary btn-sm">Reset</a>
+    </div>
+  </form>
+  {% if f_action or f_actor or f_q %}
+  <div class="small text-muted mt-2">Filters applied. <a href="{{ url_for('activity_log') }}">Clear all filters</a>.</div>
+  {% endif %}
+</div></div>
+
+<div class="card shadow-sm"><div class="card-body p-0">
+  <div class="table-responsive">
+    <table class="table table-sm table-hover align-middle mb-0">
+      <thead>
+        <tr>
+          <th style="min-width:150px">When (UTC)</th>
+          <th>Who</th>
+          <th>Action</th>
+          <th>Target</th>
+          <th>Details</th>
+          <th>IP</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for l in logs %}
+        <tr>
+          <td class="small text-nowrap">{{ l.at.strftime('%d %b %Y, %H:%M:%S') }}</td>
+          <td class="small">
+            {{ l.actor_name or 'System' }}
+            {% if l.actor_code %}<span class="text-muted">({{ l.actor_code }})</span>{% endif %}
+          </td>
+          <td><span class="badge bg-secondary">{{ l.action }}</span></td>
+          <td class="small">{{ l.target_label or '-' }}</td>
+          <td class="small">{{ l.detail or '' }}</td>
+          <td class="small text-muted">{{ l.ip or '' }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="text-center text-muted py-4">No activity recorded yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div></div>
+{% if total > shown %}
+<p class="small text-muted mt-2">Only the most recent 500 entries are shown. Use the filters above to narrow down older activity.</p>
+{% endif %}
+{% endblock %}

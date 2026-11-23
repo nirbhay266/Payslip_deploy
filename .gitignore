@@ -1,0 +1,47 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+
+# Build artefacts (portable exe) — not needed for web deploy
+build/
+dist/
+*.spec
+
+# Server / run logs
+*.log
+server_out.log
+server_err.log
+
+# Local backups of source (never deploy these)
+app_backup_*.py
+*_backup_*.py
+*_backup_*.html
+
+# Runtime data folder — contains the SQLite DB (employee PII + password hashes),
+# generated payslip/letter PDFs, uploaded proofs & photos, and local backups.
+# Production uses a hosted database (DATABASE_URL); do NOT commit this to git.
+instance/
+
+# Secrets and generated SQL exports can contain credentials, employee PII,
+# password hashes, and payroll history. Keep the safe template only.
+.env
+.env.*
+!.env.example
+node_modules/
+*.db
+*.sqlite
+*.sqlite3
+*.pem
+*.key
+mysql/data_mysql.sql
+mysql/backups/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

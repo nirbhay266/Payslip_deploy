@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block content %}
+{% set is_trainee = (emp.employment_type or '')|lower in ['trainee', 'intern', 'probation'] %}
+{% set doc_label = 'Stipend Slip' if is_trainee else 'Payslip' %}
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+  <h3 class="mb-0">{{ doc_label }} - {{ month_name(ps.month) }} {{ ps.year }}</h3>
+  <a href="{{ url_for('payslip_pdf', ps_id=ps.id) }}" class="btn btn-primary btn-sm">Download PDF</a>
+</div>
+
+<div class="card shadow-sm mb-3"><div class="card-body">
+  <div class="text-center border-bottom pb-2 mb-3">
+    {% if has_logo %}<img src="{{ url_for('company_logo') }}" alt="logo" style="max-height:56px" class="mb-2">{% endif %}
+    <h4 class="fw-bold text-primary mb-0">{{ company.name }}</h4>
+    <div class="small text-muted">{{ company.address }}
+      {% if company.pan %} · PAN: {{ company.pan }}{% endif %}
+      {% if company.gstin %} · GSTIN: {{ company.gstin }}{% endif %}
+    </div>
+    <div class="fw-semibold mt-1">{{ doc_label }} for {{ month_name(ps.month) }} {{ ps.year }}</div>
+    {% if is_trainee %}<div class="small text-muted fst-italic">Trainee / Intern - stipend during training period</div>{% endif %}
+    {% if ps.status=='paid' %}<span class="badge bg-success">PAID on {{ ps.paid_at.strftime('%d-%b-%Y') }}</span>
+    {% else %}<span class="badge bg-warning text-dark">Generated</span>{% endif %}
+    {% if ps.emailed_at %}<span class="badge bg-info text-dark">Emailed</span>{% endif %}
+  </div>
+
+  <div class="row small mb-3">
+    <div class="col-md-6"><b>Name:</b> {{ emp.name }}<br><b>Code:</b> {{ emp.emp_code }}<br><b>Dept:</b> {{ emp.department or '-' }}<br><b>PAN:</b> {{ emp.pan or '-' }}<br><b>UAN:</b> {{ emp.uan or '-' }}</div>
+    <div class="col-md-6"><b>Designation:</b> {{ emp.designation or '-' }}<br><b>Bank:</b> {{ emp.bank_name or '-' }}<br><b>Bank A/C:</b> {{ emp.bank_account or '-' }}<br><b>IFSC:</b> {{ emp.ifsc or '-' }}<br><b>Address:</b> {{ emp.address or '-' }}</div>
+  </div>
+
+  <div class="row g-2 text-center mb-3">
+    {% set items = [('Total Days', d.days_in_month), ('Present', d.present_days),
+                    ('Paid Leave', d.paid_leave_days), ('Week-off', d.weekoff_days),
+                    ('Holidays', d.holiday_days), ('Half', d.half_days),
+                    ('Absent/LOP', d.absent_days), ('Overtime', d.get('overtime_days', 0)),
+                    ('Total Hours', d.total_hours)] %}
+    {% for label, v in items %}
+      <div class="col-4 col-md-3"><div class="border rounded py-2">
+        <div class="h5 mb-0">{{ v }}</div><div class="small text-muted">{{ label }}</div>
+      </div></div>
+    {% endfor %}
+  </div>
+
+  {% set lv = d.get('leave') %}
+  {% if is_trainee %}
+  <div class="alert alert-light border small mb-3">
+    <b>Leave:</b> As per company policy, trainees / interns are <b>not entitled to paid leave</b> (CL / EL)
+    during the training period. Any day not worked is unpaid (no stipend for that day).
+  </div>
+  {% elif lv %}
+  <div class="table-responsive mb-3">
+    <table class="table table-sm border text-center mb-1">
+      <thead class="table-light">
+        <tr><th>Leave ({{ lv.cycle_label }})</th><th>Opening</th><th>Taken (this month)</th><th>Closing</th></tr>
+      </thead>
+      <tbody>
+        <tr><td class="text-start fw-semibold">Casual Leave (CL)</td><td>{{ lv.open_cl }}</td><td>{{ lv.cl_taken }}</td><td class="fw-bold">{{ lv.close_cl }}</td></tr>
+        <tr><td class="text-start fw-semibold">Earned Leave (EL)</td><td>{{ lv.open_el }}</td><td>{{ lv.el_taken }}</td><td class="fw-bold">{{ lv.close_el }}</td></tr>
+      </tbody>
+    </table>
+    <div class="small text-muted">CL resets each half-yearly cycle (Apr / Oct); EL carries forward.</div>
+  </div>
+  {% endif %}
+
+  <div class="row g-3">
+    <div class="col-md-6">
+      <table class="table table-sm border">
+        <thead class="table-light"><tr><th>Earnings</th><th class="text-end">Amount</th></tr></thead>
+        <tbody>
+          {% if is_trainee %}
+          <tr><td>Stipend</td><td class="text-end">{{ (emp.basic + emp.hra + emp.allowances) | money }}</td></tr>
+          {% else %}
+          <tr><td>Basic</td><td class="text-end">{{ emp.basic | money }}</td></tr>
+          <tr><td>HRA</td><td class="text-end">{{ emp.hra | money }}</td></tr>
+          <tr><td>Allowances</td><td class="text-end">{{ emp.allowances | money }}</td></tr>
+          {% endif %}
+          {% for x in emp.extra_earnings or [] %}
+          <tr><td>{{ x.label }}</td><td class="text-end">{{ x.amount | money }}</td></tr>
+          {% endfor %}
+          <tr class="fw-bold table-light"><td>{{ 'Total Stipend' if is_trainee else 'Gross' }}</td><td class="text-end">{{ ps.gross | money }}</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="col-md-6">
+      <table class="table table-sm border">
+        <thead class="table-light"><tr><th>Deductions</th><th class="text-end">Amount</th></tr></thead>
+        <tbody>
+          <tr><td>Absence / LOP ({{ d.absent_days }} + {{ d.half_days }} half)</td><td class="text-end">{{ ps.deduction | money }}</td></tr>
+          <tr class="fw-bold table-light"><td>Total</td><td class="text-end">{{ ps.deduction | money }}</td></tr>
+        </tbody>
+      </table>
+      <div class="alert alert-primary d-flex justify-content-between mb-1">
+        <b>{{ 'NET STIPEND' if is_trainee else 'NET PAY' }}</b><b>INR {{ ps.net | money }}</b>
+      </div>
+      <div class="small fst-italic text-muted">{{ net_words }}</div>
+      {% if ps.status == 'paid' %}
+      <div class="alert alert-success small mt-2 mb-0 py-2">
+        <b>Paid</b>{% if ps.paid_at %} on {{ ps.paid_at.strftime('%d-%b-%Y') }}{% endif %}
+        {% if ps.payment_mode %} via {{ ps.payment_mode }}{% endif %}
+        {% if ps.payment_ref %}<br>Ref/UTR: <b>{{ ps.payment_ref }}</b>{% endif %}
+        {% if ps.payment_proof %} · <a href="{{ url_for('payment_proof', ps_id=ps.id) }}" target="_blank">view proof</a>{% endif %}
+      </div>
+      {% endif %}
+    </div>
+  </div>
+  <div class="small text-muted mt-2">Per-day rate: INR {{ ps.per_day | money }} (Gross / {{ d.days_in_month }} days)</div>
+</div></div>
+<a href="{{ url_for('payroll', month=ps.month, year=ps.year) }}" class="btn btn-outline-secondary btn-sm">← Back</a>
+{% endblock %}

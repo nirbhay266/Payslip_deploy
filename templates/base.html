@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ COMPANY_NAME }} - Payslip System</title>
+  <link href="{{ url_for('static', filename='vendor/bootstrap.min.css') }}" rel="stylesheet">
+  <link href="{{ url_for('static', filename='style.css') }}" rel="stylesheet">
+</head>
+<body>
+{% if current_user.is_authenticated %}
+<nav class="navbar navbar-expand-lg navbar-dark app-navbar">
+  <div class="container-fluid">
+    <a class="navbar-brand fw-bold" href="{{ url_for('index') }}">
+      <span>Z-N<span class="brand-x">xt</span> Payslip</span></a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="nav">
+      <ul class="navbar-nav me-auto">
+        {% if current_user.role == 'admin' %}
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('admin_dashboard') }}">Dashboard</a></li>
+
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Employees</a>
+            <ul class="dropdown-menu">
+              <li><a class="dropdown-item" href="{{ url_for('employees') }}">All Employees</a></li>
+              <li><a class="dropdown-item" href="{{ url_for('attendance_review') }}">Timesheets &amp; Approvals</a></li>
+              <li><a class="dropdown-item" href="{{ url_for('projects') }}">Projects</a></li>
+            </ul>
+          </li>
+
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Payroll</a>
+            <ul class="dropdown-menu">
+              <li><a class="dropdown-item" href="{{ url_for('payroll') }}">Payroll &amp; Payslips</a></li>
+              <li><a class="dropdown-item" href="{{ url_for('holidays') }}">Holidays</a></li>
+            </ul>
+          </li>
+
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('letters') }}">Letters</a></li>
+
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Admin</a>
+            <ul class="dropdown-menu">
+              <li><a class="dropdown-item" href="{{ url_for('activity_log') }}">Activity Log</a></li>
+              <li><a class="dropdown-item" href="{{ url_for('settings') }}">Settings</a></li>
+            </ul>
+          </li>
+        {% else %}
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('my_attendance') }}">My Timesheet</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('my_payslips') }}">My Payslips</a></li>
+        {% endif %}
+      </ul>
+      <span class="user-chip me-2">
+        <span class="avatar">{{ current_user.name[0]|upper if current_user.name else '?' }}</span>
+        <span class="d-flex flex-column">
+          <span class="u-name">{{ current_user.name }}</span>
+          <span class="u-role">{{ current_user.role }}</span>
+        </span>
+      </span>
+      <a class="btn btn-sm btn-outline-light me-2" href="{{ url_for('change_password') }}">Change Password</a>
+      <a class="btn btn-sm btn-outline-light" href="{{ url_for('logout') }}">Logout</a>
+    </div>
+  </div>
+</nav>
+{% endif %}
+
+<!-- Smooth toast notifications (auto-dismiss). Replaces the old top-of-page alerts. -->
+<div class="toast-stack no-print" id="toastStack" aria-live="polite" aria-atomic="true">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, msg in messages %}
+      <div class="app-toast app-toast--{{ category }}" role="status">
+        <span class="app-toast__icon" aria-hidden="true"></span>
+        <span class="app-toast__msg">{{ msg }}</span>
+        <button type="button" class="app-toast__close" aria-label="Dismiss">&times;</button>
+      </div>
+    {% endfor %}
+  {% endwith %}
+</div>
+
+<main class="app-main">
+  <div class="container my-4">
+    {% block content %}{% endblock %}
+  </div>
+</main>
+
+{% if current_user.is_authenticated %}
+<footer class="app-footer no-print">
+  {{ COMPANY_NAME }} &middot; Payslip &amp; Attendance System &middot;
+  <a href="{{ url_for('index') }}">Home</a>
+</footer>
+{% endif %}
+
+<!-- Smooth custom confirm dialog (replaces the browser's native confirm() box). -->
+<div class="confirm-backdrop no-print" id="confirmBackdrop" aria-hidden="true">
+  <div class="confirm-box" role="dialog" aria-modal="true" aria-labelledby="confirmMsg">
+    <div class="confirm-box__head">
+      <span class="confirm-box__icon" aria-hidden="true">!</span>
+      <h5 class="confirm-box__title">Please confirm</h5>
+    </div>
+    <p class="confirm-box__msg" id="confirmMsg"></p>
+    <div class="confirm-box__actions">
+      <button type="button" class="btn btn-light" id="confirmCancel">Cancel</button>
+      <button type="button" class="btn btn-primary" id="confirmOk">Yes, continue</button>
+    </div>
+  </div>
+</div>
+
+<script src="{{ url_for('static', filename='vendor/bootstrap.bundle.min.js') }}"></script>
+<script>
+  // Smooth navbar dropdowns: open on hover, auto-close shortly after the cursor
+  // leaves the menu (desktop only). Click still works and mobile keeps tap-to-open.
+  (function () {
+    if (!window.bootstrap) return;
+    var DESKTOP = 992;
+    document.querySelectorAll('.app-navbar .nav-item.dropdown').forEach(function (item) {
+      var toggle = item.querySelector('[data-bs-toggle="dropdown"]');
+      if (!toggle) return;
+      var dd = bootstrap.Dropdown.getOrCreateInstance(toggle);
+      var timer;
+      item.addEventListener('mouseenter', function () {
+        if (window.innerWidth < DESKTOP) return;
+        clearTimeout(timer);
+        dd.show();
+      });
+      item.addEventListener('mouseleave', function () {
+        if (window.innerWidth < DESKTOP) return;
+        clearTimeout(timer);
+        timer = setTimeout(function () { dd.hide(); }, 160);
+      });
+    });
+  })();
+
+  // ---- Toast notifications: gentle entrance + auto-dismiss ----------------
+  (function () {
+    var stack = document.getElementById('toastStack');
+    if (!stack) return;
+    function dismiss(t) {
+      if (t.classList.contains('is-hiding')) return;
+      t.classList.add('is-hiding');
+      setTimeout(function () { t.remove(); }, 320);
+    }
+    Array.prototype.forEach.call(stack.querySelectorAll('.app-toast'), function (t, i) {
+      // stagger the entrance a touch so multiple toasts feel smooth
+      setTimeout(function () { t.classList.add('is-in'); }, 60 + i * 90);
+      var life = 4600 + i * 400;
+      var timer = setTimeout(function () { dismiss(t); }, life);
+      t.querySelector('.app-toast__close').addEventListener('click', function () {
+        clearTimeout(timer); dismiss(t);
+      });
+      // pause auto-dismiss while hovered
+      t.addEventListener('mouseenter', function () { clearTimeout(timer); });
+      t.addEventListener('mouseleave', function () {
+        timer = setTimeout(function () { dismiss(t); }, 1800);
+      });
+    });
+  })();
+
+  // ---- Custom confirm dialog for any form/button with [data-confirm] ------
+  // Usage:  <form ... data-confirm="Are you sure?">  or a submit button with it.
+  (function () {
+    var backdrop = document.getElementById('confirmBackdrop');
+    var msgEl = document.getElementById('confirmMsg');
+    var okBtn = document.getElementById('confirmOk');
+    var cancelBtn = document.getElementById('confirmCancel');
+    if (!backdrop) return;
+    var pending = null;   // { form, submitter }
+
+    function open(message) {
+      msgEl.textContent = message || 'Are you sure you want to continue?';
+      backdrop.classList.add('is-open');
+      backdrop.setAttribute('aria-hidden', 'false');
+      setTimeout(function () { okBtn.focus(); }, 40);
+    }
+    function close() {
+      backdrop.classList.remove('is-open');
+      backdrop.setAttribute('aria-hidden', 'true');
+      pending = null;
+    }
+
+    document.addEventListener('submit', function (e) {
+      var form = e.target;
+      if (!form || form.__confirmed) { if (form) form.__confirmed = false; return; }
+      var trigger = form.hasAttribute('data-confirm')
+        ? form
+        : (e.submitter && e.submitter.closest && e.submitter.closest('[data-confirm]'));
+      if (!trigger) return;
+      e.preventDefault();
+      pending = { form: form, submitter: e.submitter || null };
+      open(trigger.getAttribute('data-confirm'));
+    }, true);
+
+    okBtn.addEventListener('click', function () {
+      if (!pending) { close(); return; }
+      var form = pending.form, submitter = pending.submitter;
+      close();
+      form.__confirmed = true;
+      if (form.requestSubmit) { form.requestSubmit(submitter || undefined); }
+      else { form.submit(); }
+    });
+    cancelBtn.addEventListener('click', close);
+    backdrop.addEventListener('click', function (e) { if (e.target === backdrop) close(); });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && backdrop.classList.contains('is-open')) close();
+    });
+  })();
+</script>
+</body>
+</html>

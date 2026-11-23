@@ -1,0 +1,206 @@
+{% extends "base.html" %}
+{% block content %}
+<h3 class="mb-3">Settings</h3>
+<form method="post" enctype="multipart/form-data">
+  <div class="row g-4">
+    <div class="col-md-6">
+      <div class="card shadow-sm h-100"><div class="card-body">
+        <h5 class="mb-3">Company Details</h5>
+        <p class="small text-muted">This appears in the payslip PDF header.</p>
+        <div class="mb-3">
+          <label class="form-label">Company Logo (PNG/JPG)</label>
+          {% if has_logo %}
+            <div class="mb-2"><img src="{{ url_for('company_logo') }}" alt="logo" style="max-height:60px;border:1px solid #ddd;border-radius:6px;padding:4px;background:#fff"></div>
+            <div class="form-check mb-2">
+              <input class="form-check-input" type="checkbox" name="remove_logo" id="remove_logo">
+              <label class="form-check-label small" for="remove_logo">Remove current logo</label>
+            </div>
+          {% endif %}
+          <input type="file" name="logo" class="form-control" accept="image/png,image/jpeg">
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Company Address</label>
+          <input name="company_address" class="form-control" value="{{ v.company_address }}">
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Company PAN</label>
+          <input name="company_pan" class="form-control text-uppercase" value="{{ v.company_pan }}">
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Company GSTIN</label>
+          <input name="company_gstin" class="form-control text-uppercase" value="{{ v.company_gstin }}">
+        </div>
+        <hr>
+        <p class="small text-muted mb-2">Default signatory shown at the bottom of generated HR letters (offer, appointment, etc.).</p>
+        <div class="row g-2 mb-2">
+          <div class="col-md-6">
+            <label class="form-label">Letter signatory name</label>
+            <input name="letter_signatory_name" class="form-control" value="{{ v.letter_signatory_name }}">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Signatory designation</label>
+            <input name="letter_signatory_designation" class="form-control" value="{{ v.letter_signatory_designation }}">
+          </div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Signatory signature image <span class="text-muted small fw-normal">(optional, PNG/JPG)</span></label>
+          <p class="small text-muted mb-2">Upload a scanned signature (a transparent PNG looks best). It is printed just above the signatory name on every generated letter. You can turn it off for an individual letter on the letter form.</p>
+          {% if has_signature %}
+            <div class="mb-2"><img src="{{ url_for('signature_view') }}?v={{ range(1,99999)|random }}" alt="signature" style="max-height:60px;border:1px solid #ddd;border-radius:6px;padding:4px;background:#fff"></div>
+            <div class="form-check mb-2">
+              <input class="form-check-input" type="checkbox" name="remove_signature" id="remove_signature">
+              <label class="form-check-label small" for="remove_signature">Remove signature</label>
+            </div>
+          {% endif %}
+          <input type="file" name="signature_image" class="form-control" accept="image/png,image/jpeg">
+        </div>
+        <div class="form-check mb-1">
+          <input class="form-check-input" type="checkbox" name="sync_company_payslips" id="sync_company_payslips">
+          <label class="form-check-label" for="sync_company_payslips">
+            Update company details on all existing payslips
+          </label>
+        </div>
+        <div class="form-text mb-2">
+          Applies the company name, address, PAN and GSTIN above to every payslip
+          already generated (past months included). Employee salary and amounts are unaffected.
+        </div>
+
+        <hr>
+        <h6 class="mb-2">Payslip Logo <span class="text-muted small fw-normal">(optional)</span></h6>
+        <p class="small text-muted">
+          Set a separate logo that appears <b>only on the payslip PDF</b>. If none is set,
+          the company logo above is used on the payslip.
+        </p>
+        {% if has_payslip_logo %}
+          <div class="mb-2"><img src="{{ url_for('payslip_logo_view') }}?v={{ range(1,99999)|random }}" alt="payslip logo" style="max-height:60px;border:1px solid #ddd;border-radius:6px;padding:4px;background:#fff"></div>
+          <div class="form-check mb-2">
+            <input class="form-check-input" type="checkbox" name="remove_payslip_logo" id="remove_payslip_logo">
+            <label class="form-check-label small" for="remove_payslip_logo">Remove payslip logo (use company logo)</label>
+          </div>
+        {% endif %}
+        <input type="file" name="payslip_logo" class="form-control" accept="image/png,image/jpeg">
+      </div></div>
+    </div>
+
+    <div class="col-md-6">
+      <div class="card shadow-sm h-100"><div class="card-body">
+        <h5 class="mb-3">Email (send payslips)</h5>
+        <div class="alert alert-info small py-2">
+          For Gmail you need an <b>App Password</b> (your normal password won't work).
+          Gmail &rarr; Manage Account &rarr; Security &rarr; turn ON 2-Step Verification &rarr;
+          create a 16-digit password under "App passwords" and paste it here.
+        </div>
+        <div class="row g-2">
+          <div class="col-8">
+            <label class="form-label">SMTP Host</label>
+            <input name="smtp_host" class="form-control" value="{{ v.smtp_host }}">
+          </div>
+          <div class="col-4">
+            <label class="form-label">Port</label>
+            <input name="smtp_port" class="form-control" value="{{ v.smtp_port }}">
+          </div>
+        </div>
+        <div class="mt-2">
+          <label class="form-label">Sender Email</label>
+          <input type="email" name="sender_email" class="form-control" value="{{ v.sender_email }}">
+        </div>
+        <div class="mt-2">
+          <label class="form-label">App Password</label>
+          <input type="password" name="sender_password" class="form-control"
+                 value="{{ v.sender_password }}" placeholder="16-digit Gmail app password">
+        </div>
+        <div class="mt-2">
+          <label class="form-label">Sender Name</label>
+          <input name="sender_name" class="form-control" value="{{ v.sender_name }}">
+        </div>
+        <div class="form-check mt-3">
+          <input class="form-check-input" type="checkbox" name="auto_email" id="auto_email"
+                 {% if v.auto_email=='1' %}checked{% endif %}>
+          <label class="form-check-label" for="auto_email">
+            Automatically email the payslip when I click "Mark Paid"
+          </label>
+        </div>
+      </div></div>
+    </div>
+
+    <div class="col-12">
+      <div class="card shadow-sm"><div class="card-body">
+        <h5 class="mb-3">Payroll &amp; Timesheet Rules</h5>
+        <div class="row g-3">
+          <div class="col-md-8">
+            <label class="form-label">If a working day is NOT marked by the employee, treat it as:</label>
+            <select name="unmarked_present" class="form-select">
+              <option value="1" {% if v.unmarked_present=='1' %}selected{% endif %}>Present (paid) - recommended</option>
+              <option value="0" {% if v.unmarked_present=='0' %}selected{% endif %}>Absent / LOP (salary deducted)</option>
+            </select>
+            <div class="small text-muted mt-2">
+              "Present (paid)": salary is deducted only when the admin marks a day as Absent/Half.
+              "Absent/LOP": any unmarked working day is deducted (strict mode).
+            </div>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Full day hours</label>
+            <input type="number" step="0.5" min="1" max="24" name="full_day_hours" class="form-control"
+                   value="{{ v.full_day_hours }}">
+            <div class="small text-muted mt-2">Standard full-day hours in the timesheet (half day = half of this).</div>
+          </div>
+        </div>
+        <div class="form-check mt-3">
+          <input class="form-check-input" type="checkbox" name="allow_weekend" id="allow_weekend"
+                 {% if v.allow_weekend=='1' %}checked{% endif %}>
+          <label class="form-check-label" for="allow_weekend">
+            Allow Saturday/Sunday entries (weekend overtime)
+          </label>
+          <div class="small text-muted">
+            When ON, Sat &amp; Sun also appear in the employee's timesheet (they can record Overtime).
+            When OFF (default), only Mon–Fri appear and weekends are treated as paid weekly-offs.
+          </div>
+        </div>
+      </div></div>
+    </div>
+  </div>
+  <div class="mt-4">
+    <button class="btn btn-primary">Save Settings</button>
+  </div>
+</form>
+
+<div class="card shadow-sm mt-4"><div class="card-body">
+  <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+    <h5 class="mb-0">Database Backups</h5>
+    <form method="post" action="{{ url_for('backup_now') }}" class="m-0">
+      <button class="btn btn-outline-primary btn-sm">Create backup now</button>
+    </form>
+  </div>
+  <p class="small text-muted mb-3">
+    A snapshot of the whole database (employees, attendance, payslips, settings).
+    One is taken <b>automatically each day</b> on startup and <b>before generating payroll</b>.
+    The most recent <b>{{ backup_keep }}</b> snapshots are kept; older ones are removed
+    automatically. To restore, replace <code>instance/payslip.db</code> with a downloaded file.
+  </p>
+  {% if backups %}
+    <div class="table-responsive">
+      <table class="table table-sm align-middle mb-0">
+        <thead><tr><th>Backup file</th><th>When</th><th class="text-end">Size</th><th></th></tr></thead>
+        <tbody>
+          {% for b in backups %}
+          <tr>
+            <td class="small">{{ b.name }}</td>
+            <td class="small">{{ b.when.strftime('%d %b %Y, %H:%M:%S') }}</td>
+            <td class="small text-end">{{ b.size_kb }} KB</td>
+            <td class="text-end">
+              <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('backup_download', name=b.name) }}">Download</a>
+              <form method="post" action="{{ url_for('backup_delete', name=b.name) }}" class="d-inline"
+                    data-confirm="Delete this backup file? This cannot be undone.">
+                <button class="btn btn-outline-danger btn-sm">Delete</button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="text-muted mb-0">No backups yet. Click "Create backup now" to make one.</p>
+  {% endif %}
+</div></div>
+{% endblock %}

@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block content %}
+<h3 class="mb-1">Timesheet Approval</h3>
+<p class="text-muted">Timesheets submitted by employees appear here. You can <b>edit</b> the hours/type and <b>Approve</b>, or <b>Reject</b> (remove) a day. On approval, the CL/EL leave balance is deducted automatically (if the balance runs out, it becomes "Absent/LOP").</p>
+
+{% if grouped %}
+  {% for eid, g in grouped.items() %}
+  <form method="post" action="{{ url_for('approve_attendance', emp_id=eid) }}">
+  <div class="card shadow-sm mb-3">
+    <div class="card-header d-flex justify-content-between align-items-center">
+      <span><b>{{ g.emp.name }}</b> <span class="small text-muted">({{ g.emp.emp_code }}) · CL: {{ g.emp.cl_balance }} · EL: {{ g.emp.el_balance }}</span></span>
+      <span class="badge bg-secondary">{{ g.rows|length }} day(s) pending</span>
+    </div>
+    <div class="table-responsive">
+    <table class="table mb-0 align-middle">
+      <thead class="table-light"><tr>
+        <th>Date</th><th>Day</th><th style="min-width:150px">Type</th>
+        <th style="width:100px">Hours</th><th>Task / Note</th><th>Filled</th><th class="text-end">Action</th>
+      </tr></thead>
+      <tbody>
+      {% for a in g.rows %}
+        <tr>
+          <td class="text-nowrap">{{ a.date.strftime('%d-%b-%Y') }}</td>
+          <td>{{ a.date.strftime('%a') }}</td>
+          <td>
+            <select name="status_{{ a.id }}" class="form-select form-select-sm">
+              {% for code, label in STATUS_LABELS.items() %}
+                <option value="{{ code }}" {% if a.status==code %}selected{% endif %}>{{ label }}</option>
+              {% endfor %}
+            </select>
+          </td>
+          <td>
+            <input type="number" step="0.5" min="0" max="24" name="hours_{{ a.id }}"
+                   class="form-control form-control-sm" value="{{ a.hours or 0 }}">
+          </td>
+          <td><input name="note_{{ a.id }}" class="form-control form-control-sm" value="{{ a.note or '' }}"></td>
+          <td class="small text-muted text-nowrap">{{ a.filled_at.strftime('%d-%b %H:%M') }}</td>
+          <td class="text-end">
+            <button class="btn btn-sm btn-outline-danger"
+                    formaction="{{ url_for('reject_attendance', att_id=a.id) }}" formnovalidate
+                    data-confirm="Reject/remove this day's entry? The employee can fill it again.">Reject</button>
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    </div>
+    <div class="card-footer d-flex justify-content-between align-items-center">
+      <span class="small text-muted">Any edits to Hours/Type will be saved when you approve.</span>
+      <button class="btn btn-success btn-sm"
+              data-confirm="Approve all pending days for {{ g.emp.name }} (with your edits)?">
+        ✔ Save &amp; Approve ({{ g.rows|length }})
+      </button>
+    </div>
+  </div>
+  </form>
+  {% endfor %}
+{% else %}
+  <div class="alert alert-success">All clear! No pending timesheets. 🎉</div>
+{% endif %}
+{% endblock %}

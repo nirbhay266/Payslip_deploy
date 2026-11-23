@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+  <h3 class="mb-0">HR Letters</h3>
+  <span class="text-muted small">Offer, appointment, confirmation & experience letters &middot; auto-filled from employee details</span>
+</div>
+
+<div class="row g-3 mb-3">
+  <div class="col-lg-6">
+    <div class="card shadow-sm h-100">
+      <div class="card-header">For an existing employee</div>
+      <div class="card-body">
+        <form method="get" action="{{ url_for('letter_new') }}" class="row g-2 align-items-end">
+          <div class="col-12">
+            <label class="form-label small mb-1">Employee</label>
+            <select name="emp_id" class="form-select form-select-sm" required>
+              <option value="">-- select employee --</option>
+              {% for e in emps %}
+                <option value="{{ e.id }}">{{ e.name }} ({{ e.emp_code }}){% if e.employment_type %} - {{ e.employment_type }}{% endif %}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-8">
+            <label class="form-label small mb-1">Letter type</label>
+            <select name="type" class="form-select form-select-sm" required>
+              {% for val, label in letter_types %}
+                <option value="{{ val }}">{{ label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-4 d-grid">
+            <button class="btn btn-primary btn-sm">Create</button>
+          </div>
+        </form>
+        <div class="form-text mt-2">Auto-filled from the employee's saved details; fully editable on the next screen.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="card shadow-sm h-100 border-primary-subtle">
+      <div class="card-header">New hire / candidate <span class="text-muted small fw-normal">(not in the system)</span></div>
+      <div class="card-body">
+        <form method="get" action="{{ url_for('letter_new_candidate') }}" class="row g-2 align-items-end">
+          <div class="col-8">
+            <label class="form-label small mb-1">Letter type</label>
+            <select name="type" class="form-select form-select-sm" required>
+              {% for val, label in letter_types %}
+                <option value="{{ val }}">{{ label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-4 d-grid">
+            <button class="btn btn-outline-primary btn-sm">Create</button>
+          </div>
+        </form>
+        <div class="form-text mt-2">For someone you haven't added yet (e.g. an offer before they join).
+          Enter their name, email &amp; details on the next screen &mdash; no employee record is created.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card shadow-sm"><div class="card-body p-0">
+  <div class="table-responsive">
+    <table class="table table-sm table-hover align-middle mb-0">
+      <thead>
+        <tr>
+          <th style="min-width:140px">Generated (UTC)</th>
+          <th>Recipient</th>
+          <th>Type</th>
+          <th>Emailed</th>
+          <th class="text-end" style="min-width:230px">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for l in items %}
+        <tr>
+          <td class="small text-nowrap">{{ l.created_at.strftime('%d %b %Y, %H:%M') }}<br>
+            <span class="text-muted">by {{ l.created_by or 'admin' }}</span></td>
+          <td class="small">{{ l.display_name }}
+            {% if l.employee %}<span class="text-muted">({{ l.employee.emp_code }})</span>
+            {% else %}<span class="badge bg-info text-dark">candidate</span>{% endif %}
+            {% if not l.employee and l.recipient_email %}<br><span class="text-muted">{{ l.recipient_email }}</span>{% endif %}</td>
+          <td><span class="badge bg-secondary">{{ l.title }}</span></td>
+          <td class="small">
+            {% if l.emailed_at %}<span class="text-success">Yes &middot; {{ l.emailed_at.strftime('%d %b %Y') }}</span>
+            {% else %}<span class="text-muted">No</span>{% endif %}
+          </td>
+          <td class="text-end text-nowrap">
+            <a href="{{ url_for('letter_download', lid=l.id) }}" class="btn btn-outline-primary btn-sm">Download</a>
+            <form method="post" action="{{ url_for('letter_email', lid=l.id) }}" class="d-inline"
+                  data-confirm="Email this letter to the employee?">
+              <button class="btn btn-outline-success btn-sm">Email</button>
+            </form>
+            <form method="post" action="{{ url_for('letter_delete', lid=l.id) }}" class="d-inline"
+                  data-confirm="Delete this letter permanently?">
+              <button class="btn btn-outline-danger btn-sm">Delete</button>
+            </form>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5" class="text-center text-muted py-4">No letters generated yet. Use the form above to create one.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div></div>
+{% endblock %}

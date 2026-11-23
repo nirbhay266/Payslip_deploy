@@ -1,0 +1,324 @@
+{% extends "base.html" %}
+{% macro row(label, value) %}
+  <div class="col-md-4 mb-2"><div class="small text-muted">{{ label }}</div>
+    <div class="fw-semibold">{{ value if value else '-' }}</div></div>
+{% endmacro %}
+{% block content %}
+<style media="print">
+  .app-navbar, .no-print, .alert { display: none !important; }
+  .card { border: 1px solid #ddd !important; box-shadow: none !important; }
+</style>
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+  <div class="d-flex align-items-center gap-3">
+    {% if emp.photo %}
+      <img src="{{ url_for('employee_photo', emp_id=emp.id) }}" alt="{{ emp.name }}"
+           style="height:64px;width:64px;object-fit:cover;border-radius:8px;border:1px solid #ddd">
+    {% else %}
+      <div style="height:64px;width:64px;border-radius:8px;background:#e9ecef;display:flex;align-items:center;justify-content:center;font-weight:700;color:#6c757d;font-size:1.4rem">
+        {{ emp.name[:1]|upper }}
+      </div>
+    {% endif %}
+    <h3 class="mb-0">{{ emp.name }} <span class="text-muted fs-6">({{ emp.emp_code }})</span>
+      {% if not emp.active %}<span class="badge bg-secondary align-middle">Inactive</span>{% endif %}
+    </h3>
+  </div>
+  <div class="no-print">
+    <button onclick="window.print()" class="btn btn-outline-dark btn-sm">🖨 Print Report</button>
+    <a href="{{ url_for('employee_form', emp_id=emp.id) }}" class="btn btn-primary btn-sm">Edit</a>
+    {% if emp.role != 'admin' %}
+    <a href="{{ url_for('admin_timesheet', emp_id=emp.id) }}" class="btn btn-outline-primary btn-sm">Edit Timesheet</a>
+    {% endif %}
+    {% if emp.role != 'admin' %}
+    <form method="post" action="{{ url_for('reset_password', emp_id=emp.id) }}" class="d-inline"
+          data-confirm="Generate a new temporary password and email it to {{ emp.email }}? The employee must change it on next login.">
+      <button class="btn btn-outline-warning btn-sm">Reset &amp; Email Password</button>
+    </form>
+    {% endif %}
+    <a href="{{ url_for('employees') }}" class="btn btn-outline-secondary btn-sm">← Back</a>
+  </div>
+</div>
+
+{% if emp.role != 'admin' %}
+<div class="card shadow-sm mb-3 no-print"><div class="card-body">
+  <form method="get" action="{{ url_for('letter_new') }}" class="row g-2 align-items-end">
+    <input type="hidden" name="emp_id" value="{{ emp.id }}">
+    <div class="col-md-8">
+      <label class="form-label small mb-1 text-primary fw-bold">Generate a letter for this employee</label>
+      <select name="type" class="form-select form-select-sm">
+        <option value="trainee_offer">Trainee Offer Letter</option>
+        <option value="offer">Employment Offer Letter</option>
+        <option value="appointment">Appointment Letter</option>
+        <option value="confirmation">Confirmation Letter</option>
+        <option value="experience">Experience / Relieving Letter</option>
+      </select>
+    </div>
+    <div class="col-md-4 d-grid">
+      <button class="btn btn-outline-primary btn-sm">Create letter →</button>
+    </div>
+  </form>
+</div></div>
+{% endif %}
+
+<div class="card shadow-sm mb-3"><div class="card-body">
+  <h6 class="text-primary">Job / Employment</h6>
+  <div class="row">
+    {{ row('Email (login)', emp.email) }}
+    {{ row('Department', emp.department) }}
+    {{ row('Designation', emp.designation) }}
+    {{ row('Employment Type', emp.employment_type) }}
+    {{ row('Joining Date', emp.joining_date.strftime('%d-%b-%Y') if emp.joining_date else '') }}
+    {% if emp.leave_start_date %}{{ row('Regular Employee From', emp.leave_start_date.strftime('%d-%b-%Y') ~ ' (CL/EL accrue from here)') }}{% endif %}
+    {{ row('Last Working Day', emp.resignation_date.strftime('%d-%b-%Y') if emp.resignation_date else '') }}
+    {{ row('Reporting Manager', emp.reporting_manager) }}
+    {{ row('Work Location', emp.work_location) }}
+    {{ row('Status', 'Active' if emp.active else 'Inactive') }}
+    {{ row('Role', emp.role) }}
+  </div>
+</div></div>
+
+<div class="card shadow-sm mb-3"><div class="card-body">
+  <h6 class="text-primary">Personal</h6>
+  <div class="row">
+    {{ row("Father's Name", emp.father_name) }}
+    {{ row("Mother's Name", emp.mother_name) }}
+    {{ row('Date of Birth', emp.dob.strftime('%d-%b-%Y') if emp.dob else '') }}
+    {{ row('Gender', emp.gender) }}
+    {{ row('Marital Status', emp.marital_status) }}
+    {{ row('Blood Group', emp.blood_group) }}
+    {{ row('Personal Phone', emp.personal_phone) }}
+    {{ row('Personal Email', emp.personal_email) }}
+    {{ row('Current Address', emp.address) }}
+    {{ row('Permanent Address', emp.permanent_address) }}
+    {{ row('Emergency Phone', emp.emergency_phone) }}
+  </div>
+</div></div>
+
+<div class="card shadow-sm mb-3"><div class="card-body">
+  <h6 class="text-primary">ID Proofs / Statutory</h6>
+  <div class="row">
+    {{ row('PAN', emp.pan) }}
+    {{ row('Aadhaar', emp.aadhaar) }}
+    {{ row('UAN (PF)', emp.uan) }}
+    {{ row('PF Number', emp.pf_number) }}
+    {{ row('ESI Number', emp.esi_number) }}
+  </div>
+</div></div>
+
+<div class="card shadow-sm mb-3"><div class="card-body">
+  <h6 class="text-primary">Education</h6>
+  <p class="small text-muted mb-2">Full academic record with roll/enrolment number and verification status — used for background verification.</p>
+
+  {% for e in emp.educations %}
+    {% set vs = e.verification_status or 'Not Verified' %}
+    <div class="border rounded p-2 mb-2">
+      <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+        <div class="fw-semibold">
+          {{ e.degree }}{% if e.specialization %} — {{ e.specialization }}{% endif %}
+          <span class="badge {{ 'bg-success' if vs=='Verified' else ('bg-warning text-dark' if vs=='In Progress' else 'bg-secondary') }}">{{ vs }}</span>
+          {% if e.education_type %}<span class="badge bg-light text-dark border">{{ e.education_type }}</span>{% endif %}
+        </div>
+        <div class="no-print">
+          {% if e.document %}
+            <a href="{{ url_for('education_doc', edu_id=e.id) }}" target="_blank" class="btn btn-sm btn-outline-secondary">View Certificate</a>
+          {% endif %}
+          <form method="post" action="{{ url_for('delete_education', edu_id=e.id) }}" class="d-inline"
+                data-confirm="Delete this education record?">
+            <button class="btn btn-sm btn-outline-danger">×</button>
+          </form>
+        </div>
+      </div>
+      <div class="row mt-1">
+        {{ row('Institution / College', e.institution) }}
+        {{ row('Board / University', e.board_university) }}
+        {{ row('Roll / Enrolment No.', e.roll_number) }}
+        {{ row('Duration', ((e.start_year ~ ' – ' ~ e.year_of_passing) if e.start_year else e.year_of_passing)) }}
+        {{ row('Grade / %', e.grade) }}
+        {{ row('Location', e.location) }}
+      </div>
+    </div>
+  {% else %}
+    <p class="text-muted mb-2">No education records added yet.</p>
+  {% endfor %}
+
+  <form method="post" action="{{ url_for('add_education', emp_id=emp.id) }}" enctype="multipart/form-data"
+        class="row g-2 no-print border-top pt-3 mt-1">
+    <div class="col-12"><span class="small text-muted">Add qualification</span></div>
+    <div class="col-md-3"><input name="degree" class="form-control form-control-sm" placeholder="Qualification * (e.g. B.Tech)" required></div>
+    <div class="col-md-3"><input name="specialization" class="form-control form-control-sm" placeholder="Specialization / Stream"></div>
+    <div class="col-md-3"><input name="institution" class="form-control form-control-sm" placeholder="Institution / College"></div>
+    <div class="col-md-3"><input name="board_university" class="form-control form-control-sm" placeholder="Board / University"></div>
+    <div class="col-md-3"><input name="roll_number" class="form-control form-control-sm" placeholder="Roll / Enrolment / Reg. No."></div>
+    <div class="col-md-2">
+      <select name="education_type" class="form-select form-select-sm">
+        {% for o in ['', 'Full-time', 'Part-time', 'Distance', 'Correspondence', 'Regular'] %}
+          <option value="{{ o }}">{{ o or 'Type' }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2"><input name="start_year" class="form-control form-control-sm" placeholder="Start Year"></div>
+    <div class="col-md-2"><input name="year_of_passing" class="form-control form-control-sm" placeholder="Passing Year"></div>
+    <div class="col-md-3"><input name="grade" class="form-control form-control-sm" placeholder="Grade / % / CGPA"></div>
+    <div class="col-md-3"><input name="location" class="form-control form-control-sm" placeholder="Location (City / State)"></div>
+    <div class="col-md-3">
+      <select name="verification_status" class="form-select form-select-sm">
+        {% for o in ['Not Verified', 'In Progress', 'Verified'] %}
+          <option value="{{ o }}">{{ o }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-4">
+      <input type="file" name="document" class="form-control form-control-sm" accept="application/pdf,image/png,image/jpeg">
+      <div class="form-text">Certificate / marksheet (PDF/JPG/PNG, optional)</div>
+    </div>
+    <div class="col-md-2 d-flex align-items-start"><button class="btn btn-success btn-sm w-100">Add</button></div>
+  </form>
+</div></div>
+
+<div class="card shadow-sm mb-3"><div class="card-body">
+  <h6 class="text-primary">Salary &amp; Bank</h6>
+  <div class="row">
+    {{ row('Basic', emp.basic | money) }}
+    {{ row('HRA', emp.hra | money) }}
+    {{ row('Allowances', emp.allowances | money) }}
+    {{ row('Gross', emp.gross | money) }}
+    {{ row('Bank Name', emp.bank_name) }}
+    {{ row('Bank A/C', emp.bank_account) }}
+    {{ row('IFSC', emp.ifsc) }}
+    {{ row('CL Balance', emp.cl_balance) }}
+    {{ row('EL Balance', emp.el_balance) }}
+  </div>
+</div></div>
+
+{% if lv %}
+<div class="card shadow-sm mb-3"><div class="card-body">
+  <h6 class="text-primary">Leave Summary <span class="text-muted small">(current cycle: {{ lv.cycle }})</span></h6>
+  <div class="row">
+    {{ row('CL Balance (now)', lv.cl_balance) }}
+    {{ row('EL Balance (now)', lv.el_balance) }}
+    {{ row('Paid Leave Taken (CL+EL)', lv.paid_leave_taken) }}
+    {{ row('Half Days', lv.half_days) }}
+    {{ row('LOP / Absent Days', lv.lop_days) }}
+  </div>
+</div></div>
+{% endif %}
+
+{% if leave_cycles %}
+<div class="card shadow-sm mb-3"><div class="card-body">
+  <h6 class="text-primary">Leave Ledger (per cycle)</h6>
+  <p class="small text-muted mb-2">CL resets every half-yearly cycle (Apr / Oct); unused EL carries forward. Latest cycle first.</p>
+  <div class="table-responsive">
+  <table class="table table-sm align-middle text-center mb-0">
+    <thead class="table-light">
+      <tr>
+        <th class="text-start">Cycle</th>
+        <th>Open CL</th><th>+CL</th><th>CL Used</th><th>Close CL</th>
+        <th>Open EL</th><th>+EL</th><th>EL Used</th><th>Close EL</th>
+      </tr>
+    </thead>
+    <tbody>
+    {% for c in leave_cycles %}
+      <tr>
+        <td class="text-start fw-semibold">{{ c.label }}</td>
+        <td>{{ c.open_cl }}</td><td class="text-success">{{ c.cl_credit }}</td>
+        <td class="text-danger">{{ c.cl_taken }}</td><td class="fw-bold">{{ c.close_cl }}</td>
+        <td>{{ c.open_el }}</td><td class="text-success">{{ c.el_credit }}</td>
+        <td class="text-danger">{{ c.el_taken }}</td><td class="fw-bold">{{ c.close_el }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</div></div>
+{% endif %}
+
+<div class="card shadow-sm mb-3"><div class="card-body">
+  <h6 class="text-primary">Project History</h6>
+  <p class="small text-muted mb-2">Full record of projects worked on — useful for employment / background verification.</p>
+  <div class="table-responsive mt-1">
+  <table class="table table-sm align-middle mb-2">
+    <thead class="table-light"><tr><th>Project</th><th>Client</th><th>Role</th><th>Project Status</th>
+        <th>From</th><th>To</th><th>Current</th><th class="no-print"></th></tr></thead>
+    <tbody>
+    {% for a in my_projects %}
+      <tr {% if not a.active %}class="text-muted"{% endif %}>
+        <td class="fw-semibold">{{ a.project.name }}</td>
+        <td class="small">{{ a.project.client or '-' }}</td>
+        <td class="small">{{ a.role or '-' }}</td>
+        <td>
+          {% set st = PROJECT_STATUS_MAP.get(a.project.status, ('Active','bg-success')) %}
+          <span class="badge {{ st[1] }}">{{ st[0] }}</span>
+        </td>
+        <td class="small">{{ a.from_date.strftime('%d-%b-%Y') if a.from_date else '-' }}</td>
+        <td class="small">{{ a.to_date.strftime('%d-%b-%Y') if a.to_date else '—' }}</td>
+        <td>{% if a.active %}<span class="badge bg-success">Ongoing</span>{% else %}<span class="badge bg-light text-dark border">Ended</span>{% endif %}</td>
+        <td class="text-end no-print">
+          {% if a.active %}
+          <form method="post" action="{{ url_for('assignment_end', aid=a.id) }}" class="d-inline"
+                data-confirm="End {{ emp.name }}'s assignment on {{ a.project.name }} today? (kept in history)">
+            <button class="btn btn-sm btn-outline-warning">End</button>
+          </form>
+          {% endif %}
+          <form method="post" action="{{ url_for('assignment_remove', aid=a.id) }}" class="d-inline"
+                data-confirm="Permanently delete this project record? Use only if it was a mistake.">
+            <button class="btn btn-sm btn-outline-danger">×</button>
+          </form>
+        </td>
+      </tr>
+    {% else %}
+      <tr><td colspan="8" class="text-center text-muted py-3">Not assigned to any project yet.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% if emp.role != 'admin' %}
+  <form method="post" action="{{ url_for('assign') }}" class="row g-2 no-print">
+    <input type="hidden" name="employee_id" value="{{ emp.id }}">
+    <div class="col-md-4">
+      <select name="project_id" class="form-select form-select-sm" required>
+        <option value="">— Assign to project —</option>
+        {% for pr in all_projects %}
+          <option value="{{ pr.id }}">{{ pr.name }}{% if pr.client %} ({{ pr.client }}){% endif %}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-3">
+      <input name="role" class="form-control form-control-sm" placeholder="Role (optional)">
+    </div>
+    <div class="col-md-3">
+      <input type="date" name="from_date" class="form-control form-control-sm" title="Start date (defaults to today)">
+    </div>
+    <div class="col-md-2"><button class="btn btn-success btn-sm w-100">Assign</button></div>
+  </form>
+  {% endif %}
+</div></div>
+
+{% if recent %}
+<div class="card shadow-sm mb-3"><div class="card-body">
+  <h6 class="text-primary">Recent Payslips</h6>
+  <div class="table-responsive">
+  <table class="table table-sm align-middle mb-0">
+    <thead class="table-light"><tr><th>Month</th><th class="text-end">Gross</th>
+        <th class="text-end">Deduction</th><th class="text-end">Net</th><th class="text-center">Status</th><th class="no-print"></th></tr></thead>
+    <tbody>
+    {% for s in recent %}
+      <tr>
+        <td>{{ month_name(s.month) }} {{ s.year }}</td>
+        <td class="text-end">{{ s.gross | money }}</td>
+        <td class="text-end text-danger">{{ s.deduction | money }}</td>
+        <td class="text-end fw-bold">{{ s.net | money }}</td>
+        <td class="text-center">
+          {% if s.status=='paid' %}<span class="badge bg-success">Paid</span>
+          {% else %}<span class="badge bg-warning text-dark">Processing</span>{% endif %}
+        </td>
+        <td class="text-end text-nowrap no-print">
+          <a href="{{ url_for('view_payslip', ps_id=s.id) }}" class="btn btn-sm btn-outline-secondary">View</a>
+          <a href="{{ url_for('payslip_pdf', ps_id=s.id) }}" class="btn btn-sm btn-outline-primary">PDF</a>
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</div></div>
+{% endif %}
+{% endblock %}

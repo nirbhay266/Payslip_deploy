@@ -1,0 +1,279 @@
+{% extends "base.html" %}
+{% set f = form or emp %}
+{% macro val(attr) %}{% if form %}{{ form.get(attr, '') }}{% elif emp %}{{ emp[attr] if emp[attr] is not none else '' }}{% endif %}{% endmacro %}
+{% macro sel(attr, opt) %}{% if val(attr)==opt %}selected{% endif %}{% endmacro %}
+{% block content %}
+<h3 class="mb-3">{{ 'Edit' if emp else 'Add' }} Employee</h3>
+<div class="card shadow-sm"><div class="card-body">
+<form method="post" enctype="multipart/form-data">
+
+  <h6 class="text-muted">Photo</h6>
+  <div class="row g-3 align-items-center mb-2">
+    <div class="col-auto">
+      {% if emp and emp.photo %}
+        <img src="{{ url_for('employee_photo', emp_id=emp.id) }}?v={{ range(1,99999)|random }}"
+             alt="photo" style="height:80px;width:80px;object-fit:cover;border-radius:8px;border:1px solid #ddd">
+      {% else %}
+        <div style="height:80px;width:80px;border-radius:8px;border:1px dashed #bbb;display:flex;align-items:center;justify-content:center;color:#aaa">No photo</div>
+      {% endif %}
+    </div>
+    <div class="col-md-6">
+      <label class="form-label">Profile Photo (PNG/JPG)</label>
+      <input type="file" name="photo" class="form-control" accept="image/png,image/jpeg">
+      {% if emp and emp.photo %}
+      <div class="form-check mt-2">
+        <input class="form-check-input" type="checkbox" name="remove_photo" id="remove_photo">
+        <label class="form-check-label small" for="remove_photo">Remove current photo</label>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <hr><h6 class="text-muted">Basic / Job</h6>
+  <div class="row g-3">
+    <div class="col-md-4">
+      <label class="form-label">Employee Code</label>
+      <input name="emp_code" class="form-control" value="{{ val('emp_code') }}" placeholder="Blank = auto (e.g. SS20250801)">
+      <div class="form-text">Leave blank to auto-generate from Name + Joining Date.</div>
+    </div>
+    <div class="col-md-4">
+      <label class="form-label">Full Name *</label>
+      <input name="name" class="form-control" required value="{{ val('name') }}">
+    </div>
+    <div class="col-md-4">
+      <label class="form-label">Email * (login)</label>
+      <input type="email" name="email" class="form-control" required value="{{ val('email') }}">
+    </div>
+    <div class="col-md-3">
+      <label class="form-label">Department</label>
+      <input name="department" class="form-control" value="{{ val('department') }}">
+    </div>
+    <div class="col-md-3">
+      <label class="form-label">Designation</label>
+      <input name="designation" class="form-control" value="{{ val('designation') }}">
+    </div>
+    <div class="col-md-3">
+      <label class="form-label">Employment Type</label>
+      <select name="employment_type" class="form-select">
+        {% for o in ['', 'Full-time', 'Part-time', 'Trainee', 'Intern', 'Contract', 'Probation'] %}
+          <option value="{{ o }}" {{ sel('employment_type', o) }}>{{ o or '-- select --' }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-3">
+      <label class="form-label">Joining Date</label>
+      <input type="date" name="joining_date" class="form-control"
+             value="{% if emp and emp.joining_date %}{{ emp.joining_date.isoformat() }}{% else %}{{ val('joining_date') }}{% endif %}">
+    </div>
+    <div class="col-md-3">
+      <label class="form-label">Regular employee from</label>
+      <input type="date" name="leave_start_date" class="form-control"
+             value="{% if emp and emp.leave_start_date %}{{ emp.leave_start_date.isoformat() }}{% else %}{{ val('leave_start_date') }}{% endif %}">
+      <div class="form-text">Date CL/EL start accruing. Leave blank for normal hires (uses Joining Date). For a <strong>trainee/intern later confirmed</strong> as regular, set the confirmation/promotion month — no leave accrues before it.</div>
+    </div>
+    <div class="col-md-6">
+      <label class="form-label">Reporting Manager</label>
+      <input name="reporting_manager" class="form-control" value="{{ val('reporting_manager') }}">
+    </div>
+    <div class="col-md-6">
+      <label class="form-label">Work Location</label>
+      <input name="work_location" class="form-control" value="{{ val('work_location') }}">
+    </div>
+  </div>
+
+  <hr><h6 class="text-muted">Personal Details</h6>
+  <div class="row g-3">
+    <div class="col-md-4">
+      <label class="form-label">Father's Name</label>
+      <input name="father_name" class="form-control" value="{{ val('father_name') }}">
+    </div>
+    <div class="col-md-4">
+      <label class="form-label">Mother's Name</label>
+      <input name="mother_name" class="form-control" value="{{ val('mother_name') }}">
+    </div>
+    <div class="col-md-4">
+      <label class="form-label">Date of Birth</label>
+      <input type="date" name="dob" class="form-control"
+             value="{% if emp and emp.dob %}{{ emp.dob.isoformat() }}{% else %}{{ val('dob') }}{% endif %}">
+    </div>
+    <div class="col-md-3">
+      <label class="form-label">Gender</label>
+      <select name="gender" class="form-select">
+        {% for o in ['', 'Male', 'Female', 'Other'] %}
+          <option value="{{ o }}" {{ sel('gender', o) }}>{{ o or '-- select --' }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-3">
+      <label class="form-label">Marital Status</label>
+      <select name="marital_status" class="form-select">
+        {% for o in ['', 'Single', 'Married'] %}
+          <option value="{{ o }}" {{ sel('marital_status', o) }}>{{ o or '-- select --' }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2">
+      <label class="form-label">Blood Group</label>
+      <input name="blood_group" class="form-control" value="{{ val('blood_group') }}">
+    </div>
+    <div class="col-md-4">
+      <label class="form-label">Personal Phone</label>
+      <input name="personal_phone" class="form-control" value="{{ val('personal_phone') }}">
+    </div>
+    <div class="col-md-6">
+      <label class="form-label">Personal Email</label>
+      <input name="personal_email" class="form-control" value="{{ val('personal_email') }}">
+    </div>
+    <div class="col-md-6">
+      <label class="form-label">Current Address</label>
+      <input name="address" class="form-control" value="{{ val('address') }}">
+    </div>
+    <div class="col-md-6">
+      <label class="form-label">Permanent Address</label>
+      <input name="permanent_address" class="form-control" value="{{ val('permanent_address') }}">
+    </div>
+    <div class="col-md-6">
+      <label class="form-label">Emergency Contact Phone</label>
+      <input name="emergency_phone" class="form-control" value="{{ val('emergency_phone') }}">
+    </div>
+  </div>
+
+  <hr><h6 class="text-muted">ID Proofs / Statutory</h6>
+  <div class="row g-3">
+    <div class="col-md-3">
+      <label class="form-label">PAN</label>
+      <input name="pan" class="form-control text-uppercase" value="{{ val('pan') }}">
+    </div>
+    <div class="col-md-3">
+      <label class="form-label">Aadhaar No.</label>
+      <input name="aadhaar" class="form-control" value="{{ val('aadhaar') }}">
+    </div>
+    <div class="col-md-3">
+      <label class="form-label">UAN (PF)</label>
+      <input name="uan" class="form-control" value="{{ val('uan') }}">
+    </div>
+    <div class="col-md-3">
+      <label class="form-label">PF Number</label>
+      <input name="pf_number" class="form-control" value="{{ val('pf_number') }}">
+    </div>
+    <div class="col-md-3">
+      <label class="form-label">ESI Number</label>
+      <input name="esi_number" class="form-control" value="{{ val('esi_number') }}">
+    </div>
+  </div>
+
+  <hr><h6 class="text-muted">Salary (monthly)</h6>
+  <div class="row g-3">
+    <div class="col-md-4">
+      <label class="form-label">Basic *</label>
+      <input type="number" step="0.01" name="basic" class="form-control" required value="{{ val('basic') }}">
+    </div>
+    <div class="col-md-4">
+      <label class="form-label">HRA</label>
+      <input type="number" step="0.01" name="hra" class="form-control" value="{{ val('hra') }}">
+    </div>
+    <div class="col-md-4">
+      <label class="form-label">Allowances</label>
+      <input type="number" step="0.01" name="allowances" class="form-control" value="{{ val('allowances') }}">
+    </div>
+  </div>
+
+  <hr><h6 class="text-muted">Bank &amp; Leave</h6>
+  <div class="row g-3">
+    <div class="col-md-4">
+      <label class="form-label">Bank Name</label>
+      <input name="bank_name" class="form-control" value="{{ val('bank_name') }}">
+    </div>
+    <div class="col-md-4">
+      <label class="form-label">Bank A/C No.</label>
+      <input name="bank_account" class="form-control" value="{{ val('bank_account') }}">
+    </div>
+    <div class="col-md-4">
+      <label class="form-label">IFSC</label>
+      <input name="ifsc" class="form-control" value="{{ val('ifsc') }}">
+    </div>
+    <div class="col-md-3">
+      <label class="form-label">Opening CL</label>
+      <input type="number" step="0.5" name="opening_cl" class="form-control"
+             value="{% if emp %}{{ emp.opening_cl if emp.opening_cl is not none else 6 }}{% else %}{{ form.get('opening_cl', 6) if form else 6 }}{% endif %}">
+      <div class="form-text">CL granted at the first tracked cycle (usually 6). Trainee/Intern/Probation get no paid leave — this is forced to 0 for them.</div>
+    </div>
+    <div class="col-md-3">
+      <label class="form-label">Opening EL</label>
+      <input type="number" step="0.5" name="opening_el" class="form-control"
+             value="{% if emp %}{{ emp.opening_el if emp.opening_el is not none else 3 }}{% else %}{{ form.get('opening_el', 3) if form else 3 }}{% endif %}">
+      <div class="form-text">EL at the first tracked cycle (usually 3; increase for prior service). Trainee/Intern/Probation get 0.</div>
+    </div>
+    {% if emp %}
+    <div class="col-md-6">
+      <label class="form-label">Current Balances (auto-calculated)</label>
+      <div class="form-control-plaintext">
+        <span class="badge bg-info text-dark">CL: {{ emp.cl_balance }}</span>
+        <span class="badge bg-primary">EL: {{ emp.el_balance }}</span>
+        <span class="small text-muted ms-2">Derived from the leave ledger — cannot be edited directly.</span>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+
+  <hr><h6 class="text-muted">Login</h6>
+  <div class="row g-3">
+    <div class="col-md-4">
+      <label class="form-label">Role</label>
+      <select name="role" class="form-select">
+        <option value="employee" {{ sel('role', 'employee') }}>Employee</option>
+        <option value="admin" {{ sel('role', 'admin') }}>Admin</option>
+      </select>
+    </div>
+    <div class="col-md-4">
+      <label class="form-label">Password</label>
+      <input type="text" name="password" class="form-control">
+      <div class="form-text">
+        {% if emp %}Leave blank to keep the current password unchanged.
+        {% else %}Leave blank to auto-generate a temporary password and email it to the employee (they must change it on first login).{% endif %}
+      </div>
+    </div>
+    <div class="col-md-4">
+      <label class="form-label">Resignation / Last Working Day</label>
+      <input type="date" name="resignation_date" class="form-control"
+             value="{% if emp and emp.resignation_date %}{{ emp.resignation_date.isoformat() }}{% else %}{{ val('resignation_date') }}{% endif %}">
+      <div class="form-text">Once set (after the date passes), the employee becomes inactive automatically.</div>
+    </div>
+  </div>
+  <div class="row g-3 mt-1">
+    <div class="col-md-4">
+      <div class="form-check">
+        <input class="form-check-input" type="checkbox" name="active" id="active"
+               {% if not emp or emp.active %}checked{% endif %}>
+        <label class="form-check-label" for="active">Active (can log in) — stored as 1 = active, 0 = inactive</label>
+      </div>
+    </div>
+  </div>
+
+  {% if emp %}
+  <div class="card border-warning-subtle bg-light-subtle mt-4">
+    <div class="card-body py-3">
+      <div class="form-check">
+        <input class="form-check-input" type="checkbox" name="sync_payslips" id="sync_payslips">
+        <label class="form-check-label" for="sync_payslips">
+          <strong>Also update already-generated payslips with these details</strong>
+        </label>
+      </div>
+      <div class="form-text mt-1">
+        Applies the current identity details (name, bank name, bank A/C, IFSC, PAN, UAN,
+        address, department, designation) and the current company details to
+        <em>all</em> of this employee's existing payslips — including past months.
+        Salary, earnings, deductions and net pay on past payslips are <strong>not</strong> changed.
+        Leave this unchecked to keep old payslips exactly as they were originally issued.
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  <div class="mt-4">
+    <button class="btn btn-primary">Save</button>
+    <a href="{{ url_for('employees') }}" class="btn btn-outline-secondary">Cancel</a>
+  </div>
+</form>
+</div></div>
+{% endblock %}

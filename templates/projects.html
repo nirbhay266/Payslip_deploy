@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+  <h3 class="mb-0">Projects <span class="badge bg-secondary">{{ projects|length }}</span></h3>
+  <button class="btn btn-primary btn-sm" data-bs-toggle="collapse" data-bs-target="#addProject">+ Add Project</button>
+</div>
+
+<div class="collapse mb-3" id="addProject">
+  <div class="card card-body shadow-sm">
+    <form method="post" class="row g-2">
+      <div class="col-md-4">
+        <label class="form-label small">Project Name *</label>
+        <input name="name" class="form-control form-control-sm" required>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label small">Client (optional)</label>
+        <input name="client" class="form-control form-control-sm">
+      </div>
+      <div class="col-md-4">
+        <label class="form-label small">Status</label>
+        <select name="status" class="form-select form-select-sm">
+          {% for val, label, cls in PROJECT_STATUSES %}
+            <option value="{{ val }}" {{ 'selected' if val=='active' }}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label small">Start Date</label>
+        <input type="date" name="start_date" class="form-control form-control-sm">
+      </div>
+      <div class="col-md-3">
+        <label class="form-label small">End Date</label>
+        <input type="date" name="end_date" class="form-control form-control-sm">
+      </div>
+      <div class="col-md-6">
+        <label class="form-label small">Description</label>
+        <input name="description" class="form-control form-control-sm">
+      </div>
+      <div class="col-12"><button class="btn btn-success btn-sm">Save Project</button></div>
+    </form>
+  </div>
+</div>
+
+<div class="card shadow-sm"><div class="table-responsive">
+<table class="table table-hover align-middle mb-0">
+  <thead class="table-light">
+    <tr><th>Project</th><th>Client</th><th>Status</th><th>Duration</th>
+        <th class="text-center">Team</th><th></th></tr>
+  </thead>
+  <tbody>
+  {% for p in projects %}
+    <tr>
+      <td class="fw-semibold">{{ p.name }}</td>
+      <td>{{ p.client or '-' }}</td>
+      <td>
+        {% set st = PROJECT_STATUS_MAP.get(p.status, ('Active','bg-success')) %}
+        <span class="badge {{ st[1] }}">{{ st[0] }}</span>
+      </td>
+      <td class="small">
+        {{ p.start_date.strftime('%d-%b-%Y') if p.start_date else '—' }}
+        {% if p.end_date %} → {{ p.end_date.strftime('%d-%b-%Y') }}{% endif %}
+      </td>
+      <td class="text-center">{{ p.assignments|length }}</td>
+      <td class="text-nowrap">
+        <a href="{{ url_for('project_detail', pid=p.id) }}" class="btn btn-sm btn-outline-info">Open</a>
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="6" class="text-center text-muted py-4">No projects yet. Click "Add Project".</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div></div>
+{% endblock %}

@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+  <h3 class="mb-0">{{ title }}</h3>
+  <a href="{{ url_for('letters') }}" class="btn btn-outline-secondary btn-sm">&larr; Back to Letters</a>
+</div>
+
+{% if candidate %}
+<p class="text-muted">New hire / candidate letter &mdash; this person is <strong>not</strong> added to the system.
+  Fill in their name, email and details below (all editable), then Preview or send. No employee record is created.</p>
+{% else %}
+<p class="text-muted">For <strong>{{ emp.name }}</strong> ({{ emp.emp_code }}){% if emp.designation %} &middot; {{ emp.designation }}{% endif %}.
+  Everything below is pre-filled from the employee's saved details and is <strong>fully editable</strong> &mdash;
+  change the recipient email, the subject or the whole letter body, then Preview or send.</p>
+{% endif %}
+
+<form method="post" action="{{ url_for('letter_create') }}">
+  <input type="hidden" name="emp_id" value="{{ emp.id if emp else '' }}">
+  <input type="hidden" name="type" value="{{ ltype }}">
+
+  <div class="card shadow-sm mb-3">
+    <div class="card-header">Letter details</div>
+    <div class="card-body">
+    <div class="row g-3">
+      {% for f in fields %}
+        {% if f.name == 'body' %}
+          <div class="col-12">
+            <label class="form-label fw-semibold mb-1">{{ f.label }}</label>
+            <div class="btn-toolbar mb-2" role="toolbar" aria-label="Formatting">
+              <div class="btn-group btn-group-sm me-2" role="group">
+                <button type="button" class="btn btn-outline-secondary" title="Bold" onclick="lfWrap('**','**')"><b>B</b></button>
+                <button type="button" class="btn btn-outline-secondary" title="Italic" onclick="lfWrap('__','__')"><i>I</i></button>
+                <button type="button" class="btn btn-outline-secondary" title="Underline" onclick="lfWrap('--','--')"><span style="text-decoration:underline">U</span></button>
+              </div>
+              <div class="btn-group btn-group-sm" role="group">
+                <button type="button" class="btn btn-outline-secondary" title="Heading" onclick="lfPrefix('# ')">Heading</button>
+                <button type="button" class="btn btn-outline-secondary" title="Bullet point" onclick="lfPrefix('- ')">&bull; Bullet</button>
+              </div>
+            </div>
+            <textarea id="letterBody" name="body" rows="16" class="form-control" style="font-size:.92rem;line-height:1.5;">{{ f.value }}</textarea>
+            <div class="form-text">
+              Formatting: <code>**bold**</code>, <code>__italic__</code>, <code>--underline--</code>;
+              start a line with <code>#</code> for a heading or <code>-</code> for a bullet. Leave a blank line between paragraphs.
+            </div>
+          </div>
+        {% elif f.kind == 'checkbox' %}
+          <div class="col-md-4 d-flex align-items-end">
+            <div class="form-check">
+              <input type="checkbox" class="form-check-input" id="{{ f.name }}" name="{{ f.name }}" value="1"
+                     {% if f.value in ['1','on','yes','true'] %}checked{% endif %}>
+              <label class="form-check-label small" for="{{ f.name }}">{{ f.label }}</label>
+            </div>
+          </div>
+        {% else %}
+          <div class="{% if f.kind == 'textarea' %}col-12{% else %}col-md-4{% endif %}">
+            <label class="form-label small mb-1">{{ f.label }}</label>
+            {% if f.kind == 'textarea' %}
+              <textarea name="{{ f.name }}" rows="2" class="form-control">{{ f.value }}</textarea>
+            {% elif f.kind == 'number' %}
+              <input type="number" step="any" name="{{ f.name }}" value="{{ f.value }}" class="form-control">
+            {% elif f.kind == 'date' %}
+              <input type="date" name="{{ f.name }}" value="{{ f.value }}" class="form-control">
+            {% else %}
+              <input type="text" name="{{ f.name }}" id="fld_{{ f.name }}" value="{{ f.value }}" class="form-control">
+            {% endif %}
+            {% if f.help %}<div class="form-text">{{ f.help }}</div>{% endif %}
+          </div>
+        {% endif %}
+      {% endfor %}
+    </div>
+  </div></div>
+
+  <div class="d-flex flex-wrap gap-2">
+    <button type="submit" name="action" value="preview" formtarget="_blank"
+            class="btn btn-outline-secondary">Preview PDF</button>
+    <button type="submit" name="action" value="save" class="btn btn-primary">Generate &amp; Save</button>
+    <button type="submit" name="action" value="save_email" class="btn btn-success"
+            data-confirm="Generate and email this letter to the recipient email entered above?">
+      Generate &amp; Email</button>
+  </div>
+  <p class="form-text mt-2">Preview opens in a new tab and is <em>not</em> saved. &ldquo;Generate&rdquo; saves a copy to
+    the letter history so you can re-download or email it later. The email is sent to the
+    <strong>Recipient email</strong> above.</p>
+</form>
+
+<script>
+  function lfBody() { return document.getElementById('letterBody'); }
+  function lfWrap(pre, post) {
+    var t = lfBody(); if (!t) return;
+    var s = t.selectionStart, e = t.selectionEnd, v = t.value;
+    var sel = v.substring(s, e) || 'text';
+    t.value = v.substring(0, s) + pre + sel + post + v.substring(e);
+    t.focus();
+    t.selectionStart = s + pre.length;
+    t.selectionEnd = s + pre.length + sel.length;
+  }
+  function lfPrefix(pre) {
+    var t = lfBody(); if (!t) return;
+    var s = t.selectionStart, v = t.value;
+    var ls = v.lastIndexOf('\n', s - 1) + 1;
+    t.value = v.substring(0, ls) + pre + v.substring(ls);
+    t.focus();
+    t.selectionStart = t.selectionEnd = s + pre.length;
+  }
+</script>
+{% endblock %}
