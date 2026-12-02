@@ -1,30 +1,24 @@
 {% extends "base.html" %}
 {% block title %}Sign in{% endblock %}
 {% block content %}
-<div class="signin-panel">
-  <section class="signin-intro" aria-labelledby="portal-title">
-    {% if has_logo %}<img src="{{ url_for('company_logo') }}" alt="" class="login-logo mb-4">{% endif %}
-    <p class="dashboard-period">{{ COMPANY_NAME }}</p>
-    <h1 id="portal-title">Payroll &amp; HR portal</h1>
-    <p>Submit timesheets, open your payslips, and manage employee and project records.</p>
-  </section>
-  <section class="signin-form" aria-labelledby="signin-title">
-    <h2 id="signin-title">Sign in</h2>
-    <form method="post">
-      <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
-      <div class="mb-3">
-        <label class="form-label" for="login-id">Employee code or registered email</label>
-        <input type="text" id="login-id" name="login_id" class="form-control" required
-               autocomplete="username" autocapitalize="none" spellcheck="false">
-      </div>
-      <div class="mb-4">
-        <label class="form-label" for="login-password">Password</label>
-        <input type="password" id="login-password" name="password" class="form-control" required
-               autocomplete="current-password">
-      </div>
-      <button class="btn btn-primary w-100 py-2">Sign in</button>
-    </form>
-    <a href="{{ url_for('forgot_password') }}" class="signin-help">Forgot your password?</a>
-  </section>
-</div>
+<section class="portal-signin" aria-labelledby="signin-title">
+  {% if has_logo %}<img src="{{ url_for('company_logo') }}" alt="" class="login-logo mb-3">{% endif %}
+  <p class="portal-company">{{ COMPANY_NAME }}</p>
+  <h1 id="signin-title" class="page-title">Sign in to Payroll &amp; HR</h1>
+  <form method="post">
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+    <div class="mb-3">
+      <label class="form-label" for="login-id">Employee code or registered email</label>
+      <input type="text" id="login-id" name="login_id" class="form-control" required
+             autocomplete="username" autocapitalize="none" spellcheck="false">
+    </div>
+    <div class="mb-3">
+      <label class="form-label" for="login-password">Password</label>
+      <input type="password" id="login-password" name="password" class="form-control" required
+             autocomplete="current-password">
+    </div>
+    <button class="btn btn-primary w-100">Sign in</button>
+  </form>
+  <a href="{{ url_for('forgot_password') }}" class="signin-help">Forgot your password?</a>
+</section>
 {% endblock %}

@@ -14,7 +14,7 @@
   <a class="{{ class_name }}{% if active %} active{% endif %}" href="{{ url_for(endpoint) }}"{% if active %} aria-current="page"{% endif %}>{{ label }}</a>
 {% endmacro %}
 {% if current_user.is_authenticated %}
-<nav class="navbar navbar-expand-xl navbar-dark app-navbar" aria-label="Main navigation">
+<nav class="navbar navbar-expand-lg app-navbar" aria-label="Main navigation">
   <div class="container-fluid">
     <a class="navbar-brand" href="{{ url_for('index') }}"><span class="brand-mark" aria-hidden="true">Z</span>Z-Nxt HR</a>
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav"
@@ -48,19 +48,19 @@
           <li class="nav-item">{{ nav_link('my_payslips', 'My payslips', related=('view_payslip',)) }}</li>
         {% endif %}
       </ul>
-      <div class="account-actions">
-        <span class="user-chip">
-          <span class="avatar" aria-hidden="true">{{ current_user.name[0]|upper if current_user.name else '?' }}</span>
-          <span class="d-flex flex-column">
-            <span class="u-name">{{ current_user.name }}</span>
-            <span class="u-role">{{ current_user.role }}</span>
-          </span>
-        </span>
-        <a class="btn btn-sm btn-outline-light" href="{{ url_for('change_password') }}">Change password</a>
-        <form method="post" action="{{ url_for('logout') }}" class="m-0">
-          <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
-          <button type="submit" class="btn btn-sm btn-outline-light">Sign out</button>
-        </form>
+      <div class="dropdown account-menu">
+        <button class="nav-link dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+          {{ current_user.name or 'Account' }}
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end">
+          <li>{{ nav_link('change_password', 'Change password', 'dropdown-item') }}</li>
+          <li>
+            <form method="post" action="{{ url_for('logout') }}" class="m-0">
+              <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="dropdown-item">Sign out</button>
+            </form>
+          </li>
+        </ul>
       </div>
     </div>
   </div>
@@ -88,8 +88,7 @@
 
 {% if current_user.is_authenticated %}
 <footer class="app-footer no-print">
-  {{ COMPANY_NAME }} &middot; Payroll &amp; HR portal &middot;
-  <a href="{{ url_for('index') }}">Home</a>
+  {{ COMPANY_NAME }}
 </footer>
 {% endif %}
 

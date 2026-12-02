@@ -1,72 +1,42 @@
 {% extends "base.html" %}
 {% block title %}Dashboard{% endblock %}
 {% block content %}
-<section class="dashboard-banner" aria-labelledby="dashboard-title">
+<div class="workspace-heading">
   <div>
-    <p class="dashboard-period">{{ today.strftime('%B %Y') }}</p>
-    <h1 id="dashboard-title">Payroll &amp; HR dashboard</h1>
-    <p>Review attendance, manage consulting assignments, and prepare monthly payroll.</p>
+    <h1 class="page-title mb-1">Payroll &amp; HR</h1>
+    <p class="mb-0 text-muted">{{ today.strftime('%B %Y') }}</p>
   </div>
-  <a class="btn btn-light" href="{{ url_for('payroll') }}">Open payroll <span aria-hidden="true">→</span></a>
+  <a class="btn btn-primary" href="{{ url_for('payroll') }}">Open payroll</a>
+</div>
+
+<section aria-label="Team and payroll overview" class="workspace-metrics">
+  <a href="{{ url_for('employees') }}"><strong>{{ emp_count }}</strong><span>Active employees</span></a>
+  <a href="{{ url_for('attendance_review') }}"><strong>{{ pending }}</strong><span>Attendance entries to review</span></a>
+  <a href="{{ url_for('payroll', year=today.year, month=today.month) }}"><strong>{{ unpaid }}</strong><span>Unpaid payslips this month</span></a>
 </section>
 
-<section class="dashboard-section" aria-labelledby="overview-title">
-  <h2 id="overview-title">Team and payroll overview</h2>
-  <div class="dashboard-metrics">
-    <a class="dashboard-metric" href="{{ url_for('employees') }}">
-      <span class="metric-label">Active employees</span>
-      <strong>{{ emp_count }}</strong>
-      <span class="metric-link">Open directory <span aria-hidden="true">→</span></span>
-    </a>
-    <a class="dashboard-metric" href="{{ url_for('attendance_review') }}">
-      <span class="metric-label">Attendance entries awaiting approval</span>
-      <strong>{{ pending }}</strong>
-      <span class="metric-link">Review attendance <span aria-hidden="true">→</span></span>
-    </a>
-    <a class="dashboard-metric" href="{{ url_for('payroll', year=today.year, month=today.month) }}">
-      <span class="metric-label">Unpaid payslips this month</span>
-      <strong>{{ unpaid }}</strong>
-      <span class="metric-link">View monthly payroll <span aria-hidden="true">→</span></span>
-    </a>
-  </div>
-</section>
-
-<div class="dashboard-section row g-3">
-  <section class="col-lg-7" aria-labelledby="workflow-title">
-    <div class="card h-100">
-      <div class="card-body">
-        <h2 id="workflow-title">Monthly payroll workflow</h2>
-        <ol class="workflow-list">
-          <li><a href="{{ url_for('attendance_review') }}">Review attendance</a><span>Approve submitted entries and resolve any discrepancies.</span></li>
-          <li><a href="{{ url_for('payroll') }}">Generate payslips</a><span>Choose the pay period and review earnings, deductions, and net pay.</span></li>
-          <li><a href="{{ url_for('payroll') }}">Record payments</a><span>Mark payslips as paid after transfers are complete.</span></li>
-        </ol>
-      </div>
-    </div>
+<div class="workspace-sections">
+  <section aria-labelledby="workflow-title">
+    <h2 id="workflow-title">Monthly payroll</h2>
+    <ol class="workspace-list">
+      <li><a href="{{ url_for('attendance_review') }}">Review submitted attendance <span aria-hidden="true">→</span></a></li>
+      <li><a href="{{ url_for('payroll') }}">Generate and review payslips <span aria-hidden="true">→</span></a></li>
+      <li><a href="{{ url_for('payroll') }}">Record completed payments <span aria-hidden="true">→</span></a></li>
+    </ol>
   </section>
-  <section class="col-lg-5" aria-labelledby="operations-title">
-    <div class="card h-100">
-      <div class="card-body">
-        <h2 id="operations-title">People and projects</h2>
-        <div class="workflow-links">
-          <a href="{{ url_for('employee_form') }}">Add an employee <span aria-hidden="true">→</span></a>
-          <a href="{{ url_for('projects') }}">Manage projects and assignments <span aria-hidden="true">→</span></a>
-          <a href="{{ url_for('letters') }}">Create and manage HR letters <span aria-hidden="true">→</span></a>
-          <a href="{{ url_for('holidays') }}">Manage company holidays <span aria-hidden="true">→</span></a>
-        </div>
-      </div>
-    </div>
+  <section aria-labelledby="operations-title">
+    <h2 id="operations-title">People &amp; projects</h2>
+    <ul class="workspace-list list-unstyled">
+      <li><a href="{{ url_for('employee_form') }}">Add an employee <span aria-hidden="true">→</span></a></li>
+      <li><a href="{{ url_for('projects') }}">Projects and assignments <span aria-hidden="true">→</span></a></li>
+      <li><a href="{{ url_for('letters') }}">HR letters <span aria-hidden="true">→</span></a></li>
+      <li><a href="{{ url_for('holidays') }}">Company holidays <span aria-hidden="true">→</span></a></li>
+    </ul>
   </section>
 </div>
 
-<details class="card dashboard-section policy-details">
+<details class="workspace-policy">
   <summary>Standard leave policy <span>{{ cycle }}</span></summary>
-  <div class="card-body pt-0">
-    <p class="mb-1">Leave cycles begin in April and October.</p>
-    <ul class="mb-0">
-      <li>Casual leave (CL) resets to six days each cycle. Unused CL expires.</li>
-      <li>Earned leave (EL) increases by three days each cycle. Unused EL carries forward.</li>
-    </ul>
-  </div>
+  <p class="mb-0 mt-2">Cycles begin in April and October. Casual leave resets to six days each cycle. Three days of earned leave are added each cycle, and unused earned leave carries forward.</p>
 </details>
 {% endblock %}
