@@ -1,6 +1,7 @@
 {% extends "base.html" %}
+{% block title %}Settings{% endblock %}
 {% block content %}
-<h3 class="mb-3">Settings</h3>
+<h1 class="page-title mb-3">Settings</h1>
 <form method="post" enctype="multipart/form-data">
   <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
   <div class="row g-4">
@@ -20,27 +21,27 @@
           <input type="file" name="logo" class="form-control" accept="image/png,image/jpeg">
         </div>
         <div class="mb-3">
-          <label class="form-label">Company Address</label>
-          <input name="company_address" class="form-control" value="{{ v.company_address }}">
+          <label for="field-company_address" class="form-label">Company Address</label>
+          <input id="field-company_address" name="company_address" class="form-control" value="{{ v.company_address }}">
         </div>
         <div class="mb-3">
-          <label class="form-label">Company PAN</label>
-          <input name="company_pan" class="form-control text-uppercase" value="{{ v.company_pan }}">
+          <label for="field-company_pan" class="form-label">Company PAN</label>
+          <input id="field-company_pan" name="company_pan" class="form-control text-uppercase" value="{{ v.company_pan }}">
         </div>
         <div class="mb-3">
-          <label class="form-label">Company GSTIN</label>
-          <input name="company_gstin" class="form-control text-uppercase" value="{{ v.company_gstin }}">
+          <label for="field-company_gstin" class="form-label">Company GSTIN</label>
+          <input id="field-company_gstin" name="company_gstin" class="form-control text-uppercase" value="{{ v.company_gstin }}">
         </div>
         <hr>
         <p class="small text-muted mb-2">Default signatory shown at the bottom of generated HR letters (offer, appointment, etc.).</p>
         <div class="row g-2 mb-2">
           <div class="col-md-6">
-            <label class="form-label">Letter signatory name</label>
-            <input name="letter_signatory_name" class="form-control" value="{{ v.letter_signatory_name }}">
+            <label for="field-letter_signatory_name" class="form-label">Letter signatory name</label>
+            <input id="field-letter_signatory_name" name="letter_signatory_name" class="form-control" value="{{ v.letter_signatory_name }}">
           </div>
           <div class="col-md-6">
-            <label class="form-label">Signatory designation</label>
-            <input name="letter_signatory_designation" class="form-control" value="{{ v.letter_signatory_designation }}">
+            <label for="field-letter_signatory_designation" class="form-label">Signatory designation</label>
+            <input id="field-letter_signatory_designation" name="letter_signatory_designation" class="form-control" value="{{ v.letter_signatory_designation }}">
           </div>
         </div>
         <div class="mb-3">
@@ -93,26 +94,26 @@
         </div>
         <div class="row g-2">
           <div class="col-8">
-            <label class="form-label">SMTP Host</label>
-            <input name="smtp_host" class="form-control" value="{{ v.smtp_host }}">
+            <label for="field-smtp_host" class="form-label">SMTP Host</label>
+            <input id="field-smtp_host" name="smtp_host" class="form-control" value="{{ v.smtp_host }}">
           </div>
           <div class="col-4">
-            <label class="form-label">Port</label>
-            <input name="smtp_port" class="form-control" value="{{ v.smtp_port }}">
+            <label for="field-smtp_port" class="form-label">Port</label>
+            <input id="field-smtp_port" name="smtp_port" class="form-control" value="{{ v.smtp_port }}">
           </div>
         </div>
         <div class="mt-2">
-          <label class="form-label">Sender Email</label>
-          <input type="email" name="sender_email" class="form-control" value="{{ v.sender_email }}">
+          <label for="field-sender_email" class="form-label">Sender Email</label>
+          <input id="field-sender_email" type="email" name="sender_email" class="form-control" value="{{ v.sender_email }}">
         </div>
         <div class="mt-2">
-          <label class="form-label">App Password</label>
-          <input type="password" name="sender_password" class="form-control"
+          <label for="field-sender_password" class="form-label">App Password</label>
+          <input id="field-sender_password" type="password" name="sender_password" class="form-control"
                  value="{{ v.sender_password }}" placeholder="16-digit Gmail app password">
         </div>
         <div class="mt-2">
-          <label class="form-label">Sender Name</label>
-          <input name="sender_name" class="form-control" value="{{ v.sender_name }}">
+          <label for="field-sender_name" class="form-label">Sender Name</label>
+          <input id="field-sender_name" name="sender_name" class="form-control" value="{{ v.sender_name }}">
         </div>
         <div class="form-check mt-3">
           <input class="form-check-input" type="checkbox" name="auto_email" id="auto_email"
@@ -129,8 +130,8 @@
         <h5 class="mb-3">Payroll &amp; Timesheet Rules</h5>
         <div class="row g-3">
           <div class="col-md-8">
-            <label class="form-label">If a working day is NOT marked by the employee, treat it as:</label>
-            <select name="unmarked_present" class="form-select">
+            <label for="field-unmarked_present" class="form-label">If a working day is NOT marked by the employee, treat it as:</label>
+            <select id="field-unmarked_present" name="unmarked_present" class="form-select">
               <option value="1" {% if v.unmarked_present=='1' %}selected{% endif %}>Present (paid) - recommended</option>
               <option value="0" {% if v.unmarked_present=='0' %}selected{% endif %}>Absent / LOP (salary deducted)</option>
             </select>
@@ -140,8 +141,8 @@
             </div>
           </div>
           <div class="col-md-4">
-            <label class="form-label">Full day hours</label>
-            <input type="number" step="0.5" min="1" max="24" name="full_day_hours" class="form-control"
+            <label for="field-full_day_hours" class="form-label">Full day hours</label>
+            <input id="field-full_day_hours" type="number" step="0.5" min="1" max="24" name="full_day_hours" class="form-control"
                    value="{{ v.full_day_hours }}">
             <div class="small text-muted mt-2">Standard full-day hours in the timesheet (half day = half of this).</div>
           </div>
@@ -180,7 +181,7 @@
     automatically. To restore, replace <code>instance/payslip.db</code> with a downloaded file.
   </p>
   {% if backups %}
-    <div class="table-responsive">
+    <div class="table-responsive" tabindex="0" role="region" aria-label="Settings table">
       <table class="table table-sm align-middle mb-0">
         <thead><tr><th>Backup file</th><th>When</th><th class="text-end">Size</th><th></th></tr></thead>
         <tbody>

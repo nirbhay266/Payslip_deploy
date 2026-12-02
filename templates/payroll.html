@@ -1,43 +1,45 @@
 {% extends "base.html" %}
+{% block title %}Payroll{% endblock %}
 {% block content %}
 <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
-  <h3 class="mb-0">Payroll - {{ month_name(month) }} {{ year }}</h3>
+  <h1 class="page-title mb-0">Payroll <span class="text-muted fs-6">{{ month_name(month) }} {{ year }}</span></h1>
   <form class="d-flex gap-2" method="get">
-    <select name="month" class="form-select form-select-sm" style="width:auto">
+    <select name="month" aria-label="Payroll month" class="form-select form-select-sm" style="width:auto">
       {% for m in range(1,13) %}
         <option value="{{ m }}" {% if m==month %}selected{% endif %}>{{ month_name(m) }}</option>
       {% endfor %}
     </select>
-    <select name="year" class="form-select form-select-sm" style="width:auto">
+    <select name="year" aria-label="Payroll year" class="form-select form-select-sm" style="width:auto">
       {% for y in range(today.year-3, 2045) %}
         <option value="{{ y }}" {% if y==year %}selected{% endif %}>{{ y }}</option>
       {% endfor %}
     </select>
-    <button class="btn btn-sm btn-outline-secondary">Go</button>
+    <button class="btn btn-sm btn-outline-secondary">Apply</button>
   </form>
 </div>
 
+<p class="approval-note">Review approved attendance before generating payslips. Record payments after bank transfers are complete.</p>
 <div class="d-flex flex-wrap gap-2 mb-3 align-items-center">
   <form method="post" class="m-0"
-        data-confirm="Generate/update payslips for all employees this month? (Paid slips stay safe)">
+        data-confirm="Generate or update unpaid payslips for {{ month_name(month) }} {{ year }}?">
     <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
     <input type="hidden" name="action" value="generate">
     <input type="hidden" name="month" value="{{ month }}">
     <input type="hidden" name="year" value="{{ year }}">
-    <button class="btn btn-primary">⚙ Generate / Recalculate Payslips</button>
+    <button class="btn btn-primary">Generate payslips</button>
   </form>
   <div class="vr d-none d-md-block"></div>
   <a class="btn btn-outline-success"
      href="{{ url_for('payroll_export', year=year, month=month, kind='register') }}">
-    ⬇ Payroll (Excel)
+    Export payroll register
   </a>
   <a class="btn btn-outline-success"
      href="{{ url_for('payroll_export', year=year, month=month, kind='bank') }}">
-    🏦 Bank Transfer Sheet
+    Export bank transfer sheet
   </a>
 </div>
 
-<div class="card shadow-sm"><div class="table-responsive">
+<div class="card shadow-sm"><div class="table-responsive" tabindex="0" role="region" aria-label="Payroll table">
 <table class="table table-hover align-middle mb-0">
   <thead class="table-light">
     <tr><th>Employee</th><th class="text-end">Gross</th><th class="text-center">Present</th>
@@ -116,36 +118,36 @@
 {# Mark Paid modals kept OUTSIDE the table (valid HTML, reliable submit) #}
 {% for emp, s in rows %}
   {% if s and s.status != 'paid' %}
-  <div class="modal fade" id="pay{{ s.id }}" tabindex="-1">
+  <div class="modal fade" id="pay{{ s.id }}" aria-labelledby="payment-title-{{ s.id }}" tabindex="-1">
     <div class="modal-dialog">
       <form method="post" action="{{ url_for('mark_paid', ps_id=s.id) }}" enctype="multipart/form-data" class="modal-content">
         <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
         <div class="modal-header">
-          <h5 class="modal-title">Mark Paid — {{ emp.name }} ({{ month_name(month) }} {{ year }})</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          <h2 class="modal-title fs-5" id="payment-title-{{ s.id }}">Mark paid — {{ emp.name }} ({{ month_name(month) }} {{ year }})</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
         <div class="modal-body">
           <p class="text-muted small mb-3">Net pay: <b>{{ s.net | money }}</b> to <b>{{ emp.bank_name or 'bank' }}</b>
              A/C {{ emp.bank_account or '-' }}</p>
           <div class="mb-2">
-            <label class="form-label">Payment Date</label>
-            <input type="date" name="payment_date" class="form-control" value="{{ today.isoformat() }}">
+            <label for="field-payment_date-{{ s.id }}" class="form-label">Payment Date</label>
+            <input id="field-payment_date-{{ s.id }}" type="date" name="payment_date" class="form-control" value="{{ today.isoformat() }}">
           </div>
           <div class="mb-2">
-            <label class="form-label">Payment Mode</label>
-            <select name="payment_mode" class="form-select">
+            <label for="field-payment_mode-{{ s.id }}" class="form-label">Payment Mode</label>
+            <select id="field-payment_mode-{{ s.id }}" name="payment_mode" class="form-select">
               {% for o in ['NEFT','IMPS','RTGS','UPI','Cheque','Cash'] %}
                 <option value="{{ o }}">{{ o }}</option>
               {% endfor %}
             </select>
           </div>
           <div class="mb-2">
-            <label class="form-label">Payment Reference / UTR No.</label>
-            <input name="payment_ref" class="form-control" placeholder="e.g. bank UTR / transaction no.">
+            <label for="field-payment_ref-{{ s.id }}" class="form-label">Payment Reference / UTR No.</label>
+            <input id="field-payment_ref-{{ s.id }}" name="payment_ref" class="form-control" placeholder="e.g. bank UTR / transaction no.">
           </div>
           <div class="mb-1">
-            <label class="form-label">Payment Proof (optional screenshot)</label>
-            <input type="file" name="payment_proof" class="form-control" accept=".png,.jpg,.jpeg,.pdf">
+            <label for="field-payment_proof-{{ s.id }}" class="form-label">Payment Proof (optional screenshot)</label>
+            <input id="field-payment_proof-{{ s.id }}" type="file" name="payment_proof" class="form-control" accept=".png,.jpg,.jpeg,.pdf">
           </div>
         </div>
         <div class="modal-footer">
@@ -164,8 +166,8 @@
     <div class="modal-dialog">
       <div class="modal-content">
         <div class="modal-header">
-          <h5 class="modal-title">Bonus / Allowance — {{ emp.name }} ({{ month_name(month) }} {{ year }})</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          <h5 class="modal-title">Bonus / Allowance — {{ emp.name }} ({{ month_name(month) }} {{ year }})</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
         <div class="modal-body">
           {% set adjs = adj_map.get(emp.id) %}
@@ -200,22 +202,22 @@
             <input type="hidden" name="month" value="{{ month }}">
             <div class="row g-2">
               <div class="col-sm-7">
-                <label class="form-label small mb-1">Type</label>
-                <select name="label" class="form-select form-select-sm adj-label">
+                <label for="field-label-{{ emp.id }}" class="form-label small mb-1">Type</label>
+                <select id="field-label-{{ emp.id }}" name="label" class="form-select form-select-sm adj-label">
                   {% for l in adj_labels %}<option value="{{ l }}">{{ l }}</option>{% endfor %}
                 </select>
               </div>
               <div class="col-sm-5">
-                <label class="form-label small mb-1">Amount (INR)</label>
-                <input type="number" step="0.01" min="0" name="amount" class="form-control form-control-sm" required>
+                <label for="field-amount-{{ emp.id }}" class="form-label small mb-1">Amount (INR)</label>
+                <input id="field-amount-{{ emp.id }}" type="number" step="0.01" min="0" name="amount" class="form-control form-control-sm" required>
               </div>
               <div class="col-12 adj-custom d-none">
-                <label class="form-label small mb-1">Custom label</label>
-                <input name="label_custom" class="form-control form-control-sm" placeholder="e.g. Festival Bonus">
+                <label for="field-label_custom-{{ emp.id }}" class="form-label small mb-1">Custom label</label>
+                <input id="field-label_custom-{{ emp.id }}" name="label_custom" class="form-control form-control-sm" placeholder="e.g. Festival Bonus">
               </div>
               <div class="col-12">
-                <label class="form-label small mb-1">Note (optional)</label>
-                <input name="note" class="form-control form-control-sm" placeholder="reason / reference">
+                <label for="field-note-{{ emp.id }}" class="form-label small mb-1">Note (optional)</label>
+                <input id="field-note-{{ emp.id }}" name="note" class="form-control form-control-sm" placeholder="reason / reference">
               </div>
               <div class="col-12 form-check ms-2 mt-2">
                 <input type="checkbox" class="form-check-input" name="taxable" id="tax{{ emp.id }}" checked>

@@ -1,34 +1,30 @@
 {% extends "base.html" %}
+{% block title %}Sign in{% endblock %}
 {% block content %}
-<div class="login-wrap">
-  <div class="col-11 col-sm-8 col-md-5 col-lg-4">
-    <div class="login-card p-4 p-md-5">
-      <div class="text-center mb-4">
-        <img src="{{ url_for('company_logo') }}" alt="{{ COMPANY_NAME }}" class="login-logo mb-3"
-             onerror="this.style.display='none'">
-        <div class="fw-bold fs-5">Payslip &amp; Attendance System</div>
+<div class="signin-panel">
+  <section class="signin-intro" aria-labelledby="portal-title">
+    {% if has_logo %}<img src="{{ url_for('company_logo') }}" alt="" class="login-logo mb-4">{% endif %}
+    <p class="dashboard-period">{{ COMPANY_NAME }}</p>
+    <h1 id="portal-title">Payroll &amp; HR portal</h1>
+    <p>Submit timesheets, open your payslips, and manage employee and project records.</p>
+  </section>
+  <section class="signin-form" aria-labelledby="signin-title">
+    <h2 id="signin-title">Sign in</h2>
+    <form method="post">
+      <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+      <div class="mb-3">
+        <label class="form-label" for="login-id">Employee code or registered email</label>
+        <input type="text" id="login-id" name="login_id" class="form-control" required
+               autocomplete="username" autocapitalize="none" spellcheck="false">
       </div>
-      <form method="post">
-        <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
-        <div class="mb-3">
-          <label class="form-label">Employee Code <span class="text-muted small">(or Email)</span></label>
-          <input type="text" name="login_id" class="form-control" required autofocus
-                 placeholder="e.g. SS20250801">
-          <div class="form-text">Enter the Employee Code provided to you by the admin.</div>
-        </div>
-        <div class="mb-4">
-          <label class="form-label">Password</label>
-          <input type="password" name="password" class="form-control" required placeholder="••••••••">
-        </div>
-        <button class="btn btn-primary w-100 py-2">Login</button>
-      </form>
-      <div class="text-center mt-3">
-        <a href="{{ url_for('forgot_password') }}" class="small text-decoration-none">Forgot password?</a>
+      <div class="mb-4">
+        <label class="form-label" for="login-password">Password</label>
+        <input type="password" id="login-password" name="password" class="form-control" required
+               autocomplete="current-password">
       </div>
-      <p class="text-center text-muted small mt-3 mb-0">
-        As soon as you log in, your personal timesheet page opens where you can fill your weekly timesheet.
-      </p>
-    </div>
-  </div>
+      <button class="btn btn-primary w-100 py-2">Sign in</button>
+    </form>
+    <a href="{{ url_for('forgot_password') }}" class="signin-help">Forgot your password?</a>
+  </section>
 </div>
 {% endblock %}

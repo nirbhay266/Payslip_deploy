@@ -2,8 +2,9 @@
 {% set f = form or emp %}
 {% macro val(attr) %}{% if form %}{{ form.get(attr, '') }}{% elif emp %}{{ emp[attr] if emp[attr] is not none else '' }}{% endif %}{% endmacro %}
 {% macro sel(attr, opt) %}{% if val(attr)==opt %}selected{% endif %}{% endmacro %}
+{% block title %}Employee details{% endblock %}
 {% block content %}
-<h3 class="mb-3">{{ 'Edit' if emp else 'Add' }} Employee</h3>
+<h1 class="page-title mb-3">{{ 'Edit' if emp else 'Add' }} Employee</h1>
 <div class="card shadow-sm"><div class="card-body">
 <form method="post" enctype="multipart/form-data">
   <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
@@ -19,8 +20,8 @@
       {% endif %}
     </div>
     <div class="col-md-6">
-      <label class="form-label">Profile Photo (PNG/JPG)</label>
-      <input type="file" name="photo" class="form-control" accept="image/png,image/jpeg">
+      <label for="field-photo" class="form-label">Profile Photo (PNG/JPG)</label>
+      <input id="field-photo" type="file" name="photo" class="form-control" accept="image/png,image/jpeg">
       {% if emp and emp.photo %}
       <div class="form-check mt-2">
         <input class="form-check-input" type="checkbox" name="remove_photo" id="remove_photo">
@@ -33,175 +34,175 @@
   <hr><h6 class="text-muted">Basic / Job</h6>
   <div class="row g-3">
     <div class="col-md-4">
-      <label class="form-label">Employee Code</label>
-      <input name="emp_code" class="form-control" value="{{ val('emp_code') }}" placeholder="Blank = auto (e.g. SS20250801)">
+      <label for="field-emp_code" class="form-label">Employee Code</label>
+      <input id="field-emp_code" name="emp_code" class="form-control" value="{{ val('emp_code') }}" placeholder="Blank = auto (e.g. SS20250801)">
       <div class="form-text">Leave blank to auto-generate from Name + Joining Date.</div>
     </div>
     <div class="col-md-4">
-      <label class="form-label">Full Name *</label>
-      <input name="name" class="form-control" required value="{{ val('name') }}">
+      <label for="field-name" class="form-label">Full Name *</label>
+      <input id="field-name" name="name" class="form-control" required value="{{ val('name') }}">
     </div>
     <div class="col-md-4">
-      <label class="form-label">Email * (login)</label>
-      <input type="email" name="email" class="form-control" required value="{{ val('email') }}">
+      <label for="field-email" class="form-label">Email * (login)</label>
+      <input id="field-email" type="email" name="email" class="form-control" required value="{{ val('email') }}">
     </div>
     <div class="col-md-3">
-      <label class="form-label">Department</label>
-      <input name="department" class="form-control" value="{{ val('department') }}">
+      <label for="field-department" class="form-label">Department</label>
+      <input id="field-department" name="department" class="form-control" value="{{ val('department') }}">
     </div>
     <div class="col-md-3">
-      <label class="form-label">Designation</label>
-      <input name="designation" class="form-control" value="{{ val('designation') }}">
+      <label for="field-designation" class="form-label">Designation</label>
+      <input id="field-designation" name="designation" class="form-control" value="{{ val('designation') }}">
     </div>
     <div class="col-md-3">
-      <label class="form-label">Employment Type</label>
-      <select name="employment_type" class="form-select">
+      <label for="field-employment_type" class="form-label">Employment Type</label>
+      <select id="field-employment_type" name="employment_type" class="form-select">
         {% for o in ['', 'Full-time', 'Part-time', 'Trainee', 'Intern', 'Contract', 'Probation'] %}
           <option value="{{ o }}" {{ sel('employment_type', o) }}>{{ o or '-- select --' }}</option>
         {% endfor %}
       </select>
     </div>
     <div class="col-md-3">
-      <label class="form-label">Joining Date</label>
-      <input type="date" name="joining_date" class="form-control"
+      <label for="field-joining_date" class="form-label">Joining Date</label>
+      <input id="field-joining_date" type="date" name="joining_date" class="form-control"
              value="{% if emp and emp.joining_date %}{{ emp.joining_date.isoformat() }}{% else %}{{ val('joining_date') }}{% endif %}">
     </div>
     <div class="col-md-3">
-      <label class="form-label">Regular employee from</label>
-      <input type="date" name="leave_start_date" class="form-control"
+      <label for="field-leave_start_date" class="form-label">Regular employee from</label>
+      <input id="field-leave_start_date" type="date" name="leave_start_date" class="form-control"
              value="{% if emp and emp.leave_start_date %}{{ emp.leave_start_date.isoformat() }}{% else %}{{ val('leave_start_date') }}{% endif %}">
       <div class="form-text">Date CL/EL start accruing. Leave blank for normal hires (uses Joining Date). For a <strong>trainee/intern later confirmed</strong> as regular, set the confirmation/promotion month — no leave accrues before it.</div>
     </div>
     <div class="col-md-6">
-      <label class="form-label">Reporting Manager</label>
-      <input name="reporting_manager" class="form-control" value="{{ val('reporting_manager') }}">
+      <label for="field-reporting_manager" class="form-label">Reporting Manager</label>
+      <input id="field-reporting_manager" name="reporting_manager" class="form-control" value="{{ val('reporting_manager') }}">
     </div>
     <div class="col-md-6">
-      <label class="form-label">Work Location</label>
-      <input name="work_location" class="form-control" value="{{ val('work_location') }}">
+      <label for="field-work_location" class="form-label">Work Location</label>
+      <input id="field-work_location" name="work_location" class="form-control" value="{{ val('work_location') }}">
     </div>
   </div>
 
   <hr><h6 class="text-muted">Personal Details</h6>
   <div class="row g-3">
     <div class="col-md-4">
-      <label class="form-label">Father's Name</label>
-      <input name="father_name" class="form-control" value="{{ val('father_name') }}">
+      <label for="field-father_name" class="form-label">Father's Name</label>
+      <input id="field-father_name" name="father_name" class="form-control" value="{{ val('father_name') }}">
     </div>
     <div class="col-md-4">
-      <label class="form-label">Mother's Name</label>
-      <input name="mother_name" class="form-control" value="{{ val('mother_name') }}">
+      <label for="field-mother_name" class="form-label">Mother's Name</label>
+      <input id="field-mother_name" name="mother_name" class="form-control" value="{{ val('mother_name') }}">
     </div>
     <div class="col-md-4">
-      <label class="form-label">Date of Birth</label>
-      <input type="date" name="dob" class="form-control"
+      <label for="field-dob" class="form-label">Date of Birth</label>
+      <input id="field-dob" type="date" name="dob" class="form-control"
              value="{% if emp and emp.dob %}{{ emp.dob.isoformat() }}{% else %}{{ val('dob') }}{% endif %}">
     </div>
     <div class="col-md-3">
-      <label class="form-label">Gender</label>
-      <select name="gender" class="form-select">
+      <label for="field-gender" class="form-label">Gender</label>
+      <select id="field-gender" name="gender" class="form-select">
         {% for o in ['', 'Male', 'Female', 'Other'] %}
           <option value="{{ o }}" {{ sel('gender', o) }}>{{ o or '-- select --' }}</option>
         {% endfor %}
       </select>
     </div>
     <div class="col-md-3">
-      <label class="form-label">Marital Status</label>
-      <select name="marital_status" class="form-select">
+      <label for="field-marital_status" class="form-label">Marital Status</label>
+      <select id="field-marital_status" name="marital_status" class="form-select">
         {% for o in ['', 'Single', 'Married'] %}
           <option value="{{ o }}" {{ sel('marital_status', o) }}>{{ o or '-- select --' }}</option>
         {% endfor %}
       </select>
     </div>
     <div class="col-md-2">
-      <label class="form-label">Blood Group</label>
-      <input name="blood_group" class="form-control" value="{{ val('blood_group') }}">
+      <label for="field-blood_group" class="form-label">Blood Group</label>
+      <input id="field-blood_group" name="blood_group" class="form-control" value="{{ val('blood_group') }}">
     </div>
     <div class="col-md-4">
-      <label class="form-label">Personal Phone</label>
-      <input name="personal_phone" class="form-control" value="{{ val('personal_phone') }}">
+      <label for="field-personal_phone" class="form-label">Personal Phone</label>
+      <input id="field-personal_phone" name="personal_phone" class="form-control" value="{{ val('personal_phone') }}">
     </div>
     <div class="col-md-6">
-      <label class="form-label">Personal Email</label>
-      <input name="personal_email" class="form-control" value="{{ val('personal_email') }}">
+      <label for="field-personal_email" class="form-label">Personal Email</label>
+      <input id="field-personal_email" name="personal_email" class="form-control" value="{{ val('personal_email') }}">
     </div>
     <div class="col-md-6">
-      <label class="form-label">Current Address</label>
-      <input name="address" class="form-control" value="{{ val('address') }}">
+      <label for="field-address" class="form-label">Current Address</label>
+      <input id="field-address" name="address" class="form-control" value="{{ val('address') }}">
     </div>
     <div class="col-md-6">
-      <label class="form-label">Permanent Address</label>
-      <input name="permanent_address" class="form-control" value="{{ val('permanent_address') }}">
+      <label for="field-permanent_address" class="form-label">Permanent Address</label>
+      <input id="field-permanent_address" name="permanent_address" class="form-control" value="{{ val('permanent_address') }}">
     </div>
     <div class="col-md-6">
-      <label class="form-label">Emergency Contact Phone</label>
-      <input name="emergency_phone" class="form-control" value="{{ val('emergency_phone') }}">
+      <label for="field-emergency_phone" class="form-label">Emergency Contact Phone</label>
+      <input id="field-emergency_phone" name="emergency_phone" class="form-control" value="{{ val('emergency_phone') }}">
     </div>
   </div>
 
   <hr><h6 class="text-muted">ID Proofs / Statutory</h6>
   <div class="row g-3">
     <div class="col-md-3">
-      <label class="form-label">PAN</label>
-      <input name="pan" class="form-control text-uppercase" value="{{ val('pan') }}">
+      <label for="field-pan" class="form-label">PAN</label>
+      <input id="field-pan" name="pan" class="form-control text-uppercase" value="{{ val('pan') }}">
     </div>
     <div class="col-md-3">
-      <label class="form-label">Aadhaar No.</label>
-      <input name="aadhaar" class="form-control" value="{{ val('aadhaar') }}">
+      <label for="field-aadhaar" class="form-label">Aadhaar No.</label>
+      <input id="field-aadhaar" name="aadhaar" class="form-control" value="{{ val('aadhaar') }}">
     </div>
     <div class="col-md-3">
-      <label class="form-label">UAN (PF)</label>
-      <input name="uan" class="form-control" value="{{ val('uan') }}">
+      <label for="field-uan" class="form-label">UAN (PF)</label>
+      <input id="field-uan" name="uan" class="form-control" value="{{ val('uan') }}">
     </div>
     <div class="col-md-3">
-      <label class="form-label">PF Number</label>
-      <input name="pf_number" class="form-control" value="{{ val('pf_number') }}">
+      <label for="field-pf_number" class="form-label">PF Number</label>
+      <input id="field-pf_number" name="pf_number" class="form-control" value="{{ val('pf_number') }}">
     </div>
     <div class="col-md-3">
-      <label class="form-label">ESI Number</label>
-      <input name="esi_number" class="form-control" value="{{ val('esi_number') }}">
+      <label for="field-esi_number" class="form-label">ESI Number</label>
+      <input id="field-esi_number" name="esi_number" class="form-control" value="{{ val('esi_number') }}">
     </div>
   </div>
 
   <hr><h6 class="text-muted">Salary (monthly)</h6>
   <div class="row g-3">
     <div class="col-md-4">
-      <label class="form-label">Basic *</label>
-      <input type="number" step="0.01" name="basic" class="form-control" required value="{{ val('basic') }}">
+      <label for="field-basic" class="form-label">Basic *</label>
+      <input id="field-basic" type="number" step="0.01" name="basic" class="form-control" required value="{{ val('basic') }}">
     </div>
     <div class="col-md-4">
-      <label class="form-label">HRA</label>
-      <input type="number" step="0.01" name="hra" class="form-control" value="{{ val('hra') }}">
+      <label for="field-hra" class="form-label">HRA</label>
+      <input id="field-hra" type="number" step="0.01" name="hra" class="form-control" value="{{ val('hra') }}">
     </div>
     <div class="col-md-4">
-      <label class="form-label">Allowances</label>
-      <input type="number" step="0.01" name="allowances" class="form-control" value="{{ val('allowances') }}">
+      <label for="field-allowances" class="form-label">Allowances</label>
+      <input id="field-allowances" type="number" step="0.01" name="allowances" class="form-control" value="{{ val('allowances') }}">
     </div>
   </div>
 
   <hr><h6 class="text-muted">Bank &amp; Leave</h6>
   <div class="row g-3">
     <div class="col-md-4">
-      <label class="form-label">Bank Name</label>
-      <input name="bank_name" class="form-control" value="{{ val('bank_name') }}">
+      <label for="field-bank_name" class="form-label">Bank Name</label>
+      <input id="field-bank_name" name="bank_name" class="form-control" value="{{ val('bank_name') }}">
     </div>
     <div class="col-md-4">
-      <label class="form-label">Bank A/C No.</label>
-      <input name="bank_account" class="form-control" value="{{ val('bank_account') }}">
+      <label for="field-bank_account" class="form-label">Bank A/C No.</label>
+      <input id="field-bank_account" name="bank_account" class="form-control" value="{{ val('bank_account') }}">
     </div>
     <div class="col-md-4">
-      <label class="form-label">IFSC</label>
-      <input name="ifsc" class="form-control" value="{{ val('ifsc') }}">
+      <label for="field-ifsc" class="form-label">IFSC</label>
+      <input id="field-ifsc" name="ifsc" class="form-control" value="{{ val('ifsc') }}">
     </div>
     <div class="col-md-3">
-      <label class="form-label">Opening CL</label>
-      <input type="number" step="0.5" name="opening_cl" class="form-control"
+      <label for="field-opening_cl" class="form-label">Opening CL</label>
+      <input id="field-opening_cl" type="number" step="0.5" name="opening_cl" class="form-control"
              value="{% if emp %}{{ emp.opening_cl if emp.opening_cl is not none else 6 }}{% else %}{{ form.get('opening_cl', 6) if form else 6 }}{% endif %}">
       <div class="form-text">CL granted at the first tracked cycle (usually 6). Trainee/Intern/Probation get no paid leave — this is forced to 0 for them.</div>
     </div>
     <div class="col-md-3">
-      <label class="form-label">Opening EL</label>
-      <input type="number" step="0.5" name="opening_el" class="form-control"
+      <label for="field-opening_el" class="form-label">Opening EL</label>
+      <input id="field-opening_el" type="number" step="0.5" name="opening_el" class="form-control"
              value="{% if emp %}{{ emp.opening_el if emp.opening_el is not none else 3 }}{% else %}{{ form.get('opening_el', 3) if form else 3 }}{% endif %}">
       <div class="form-text">EL at the first tracked cycle (usually 3; increase for prior service). Trainee/Intern/Probation get 0.</div>
     </div>
@@ -220,23 +221,23 @@
   <hr><h6 class="text-muted">Login</h6>
   <div class="row g-3">
     <div class="col-md-4">
-      <label class="form-label">Role</label>
-      <select name="role" class="form-select">
+      <label for="field-role" class="form-label">Role</label>
+      <select id="field-role" name="role" class="form-select">
         <option value="employee" {{ sel('role', 'employee') }}>Employee</option>
         <option value="admin" {{ sel('role', 'admin') }}>Admin</option>
       </select>
     </div>
     <div class="col-md-4">
-      <label class="form-label">Password</label>
-      <input type="text" name="password" class="form-control">
+      <label for="field-password" class="form-label">Password</label>
+      <input id="field-password" type="text" name="password" class="form-control">
       <div class="form-text">
         {% if emp %}Leave blank to keep the current password unchanged.
         {% else %}Leave blank to auto-generate a temporary password and email it to the employee (they must change it on first login).{% endif %}
       </div>
     </div>
     <div class="col-md-4">
-      <label class="form-label">Resignation / Last Working Day</label>
-      <input type="date" name="resignation_date" class="form-control"
+      <label for="field-resignation_date" class="form-label">Resignation / Last Working Day</label>
+      <input id="field-resignation_date" type="date" name="resignation_date" class="form-control"
              value="{% if emp and emp.resignation_date %}{{ emp.resignation_date.isoformat() }}{% else %}{{ val('resignation_date') }}{% endif %}">
       <div class="form-text">Once set (after the date passes), the employee becomes inactive automatically.</div>
     </div>

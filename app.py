@@ -1368,7 +1368,7 @@ def login():
             flash("This account is inactive. Please contact the admin.", "warning")
         else:
             flash("Invalid Employee Code / Email or password.", "danger")
-    return render_template("login.html")
+    return render_template("login.html", has_logo=bool(logo_file()))
 
 
 @app.route("/forgot-password", methods=["GET", "POST"])
@@ -1464,10 +1464,12 @@ def admin_dashboard():
     deactivated = deactivate_resigned_employees()
     if deactivated:
         flash(f"{deactivated} employee(s) auto-inactive (resignation date reached).", "info")
-    emp_count = Employee.query.filter_by(role="employee").count()
+    emp_count = Employee.query.filter_by(role="employee", active=True).count()
     pending = Attendance.query.filter_by(approved=False).count()
     today = date.today()
-    unpaid = Payslip.query.filter_by(status="generated").count()
+    unpaid = Payslip.query.filter_by(
+        status="generated", year=today.year, month=today.month
+    ).count()
     return render_template("admin_dashboard.html", emp_count=emp_count,
                            pending=pending, unpaid=unpaid, today=today,
                            cycle=cycle_label(cycle_index(today)))

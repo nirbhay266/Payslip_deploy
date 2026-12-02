@@ -1,22 +1,23 @@
 {% extends "base.html" %}
+{% block title %}Employee directory{% endblock %}
 {% block content %}
 <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
-  <h3 class="mb-0">Employees <span class="badge bg-secondary" id="empCount">{{ employees|length }}</span></h3>
+  <h1 class="page-title mb-0">Employee directory <span class="badge bg-secondary" id="empCount">{{ employees|length }}</span></h1>
   <div class="d-flex gap-2 flex-wrap">
     <form method="get" action="{{ url_for('employee_by_code') }}" class="d-flex gap-1">
-      <input type="text" name="code" class="form-control form-control-sm" style="min-width:150px"
+      <input type="text" name="code" aria-label="Employee code for report" class="form-control form-control-sm" style="min-width:150px"
              placeholder="Employee code..." title="Open full report by employee code">
       <button class="btn btn-outline-info btn-sm text-nowrap">Report</button>
     </form>
-    <input type="search" id="empSearch" class="form-control form-control-sm" style="min-width:200px"
-           placeholder="Search name / code / dept / email...">
+    <input type="search" id="empSearch" aria-label="Search employees" class="form-control form-control-sm" style="min-width:200px"
+           placeholder="Search employees">
     <a href="{{ url_for('employee_form') }}" class="btn btn-primary btn-sm text-nowrap">+ Add Employee</a>
   </div>
 </div>
-<div class="card shadow-sm"><div class="table-responsive">
+<div class="card shadow-sm"><div class="table-responsive" tabindex="0" role="region" aria-label="Employee directory table">
 <table class="table table-hover align-middle mb-0" id="empTable">
   <thead class="table-light">
-    <tr><th>Code</th><th>Name</th><th>Email</th><th>Dept</th><th class="text-end">Gross</th>
+    <tr><th>Code</th><th>Name</th><th>Email</th><th>Department</th><th class="text-end">Gross</th>
         <th class="text-center">CL</th><th class="text-center">EL</th><th>Role</th><th></th></tr>
   </thead>
   <tbody>

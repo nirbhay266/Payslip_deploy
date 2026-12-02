@@ -1,7 +1,9 @@
 {% extends "base.html" %}
+{% block title %}My payslips{% endblock %}
 {% block content %}
-<h3 class="mb-3">My Payslips</h3>
-<div class="card shadow-sm"><div class="table-responsive">
+<h1 class="page-title mb-3">My payslips</h1>
+<p class="approval-note">Review your monthly earnings, deductions, and payment status, or download a PDF copy.</p>
+<div class="card shadow-sm"><div class="table-responsive" tabindex="0" role="region" aria-label="My payslips table">
 <table class="table table-hover align-middle mb-0">
   <thead class="table-light"><tr><th>Month</th><th class="text-end">Gross</th>
     <th class="text-end">Deduction</th><th class="text-end">Net</th><th class="text-center">Status</th><th></th></tr></thead>

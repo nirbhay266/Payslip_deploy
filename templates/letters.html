@@ -1,8 +1,9 @@
 {% extends "base.html" %}
+{% block title %}HR letters{% endblock %}
 {% block content %}
 <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
-  <h3 class="mb-0">HR Letters</h3>
-  <span class="text-muted small">Offer, appointment, confirmation & experience letters &middot; auto-filled from employee details</span>
+  <h1 class="page-title mb-0">HR Letters</h1>
+  <span class="text-muted small">Create offer, appointment, confirmation, and experience letters.</span>
 </div>
 
 <div class="row g-3 mb-3">
@@ -12,8 +13,8 @@
       <div class="card-body">
         <form method="get" action="{{ url_for('letter_new') }}" class="row g-2 align-items-end">
           <div class="col-12">
-            <label class="form-label small mb-1">Employee</label>
-            <select name="emp_id" class="form-select form-select-sm" required>
+            <label for="field-emp_id" class="form-label small mb-1">Employee</label>
+            <select id="field-emp_id" name="emp_id" class="form-select form-select-sm" required>
               <option value="">-- select employee --</option>
               {% for e in emps %}
                 <option value="{{ e.id }}">{{ e.name }} ({{ e.emp_code }}){% if e.employment_type %} - {{ e.employment_type }}{% endif %}</option>
@@ -21,8 +22,8 @@
             </select>
           </div>
           <div class="col-8">
-            <label class="form-label small mb-1">Letter type</label>
-            <select name="type" class="form-select form-select-sm" required>
+            <label for="field-type" class="form-label small mb-1">Letter type</label>
+            <select id="field-type" name="type" class="form-select form-select-sm" required>
               {% for val, label in letter_types %}
                 <option value="{{ val }}">{{ label }}</option>
               {% endfor %}
@@ -32,19 +33,19 @@
             <button class="btn btn-primary btn-sm">Create</button>
           </div>
         </form>
-        <div class="form-text mt-2">Auto-filled from the employee's saved details; fully editable on the next screen.</div>
+        <div class="form-text mt-2">Review and edit the employee details before generating the letter.</div>
       </div>
     </div>
   </div>
 
   <div class="col-lg-6">
     <div class="card shadow-sm h-100 border-primary-subtle">
-      <div class="card-header">New hire / candidate <span class="text-muted small fw-normal">(not in the system)</span></div>
+      <div class="card-header">For a candidate or new hire</div>
       <div class="card-body">
         <form method="get" action="{{ url_for('letter_new_candidate') }}" class="row g-2 align-items-end">
           <div class="col-8">
-            <label class="form-label small mb-1">Letter type</label>
-            <select name="type" class="form-select form-select-sm" required>
+            <label for="candidate-letter-type" class="form-label small mb-1">Letter type</label>
+            <select id="candidate-letter-type" name="type" class="form-select form-select-sm" required>
               {% for val, label in letter_types %}
                 <option value="{{ val }}">{{ label }}</option>
               {% endfor %}
@@ -62,7 +63,7 @@
 </div>
 
 <div class="card shadow-sm"><div class="card-body p-0">
-  <div class="table-responsive">
+  <div class="table-responsive" tabindex="0" role="region" aria-label="HR letters table">
     <table class="table table-sm table-hover align-middle mb-0">
       <thead>
         <tr>

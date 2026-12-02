@@ -1,8 +1,9 @@
 {% extends "base.html" %}
+{% block title %}Edit timesheet{% endblock %}
 {% block content %}
 
 <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
-  <h3 class="mb-0">Edit Timesheet — {{ emp.name }}</h3>
+  <h1 class="page-title mb-0">Edit Timesheet — {{ emp.name }}</h1>
   <span class="text-muted small">{{ emp.emp_code }} · CL: {{ lv.cl_balance }} · EL: {{ lv.el_balance }}</span>
 </div>
 <p class="text-muted small mb-2">
@@ -36,7 +37,7 @@
   <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
   <input type="hidden" name="month" value="{{ sel_month }}">
   <input type="hidden" name="year" value="{{ sel_year }}">
-  <div class="card shadow-sm"><div class="table-responsive">
+  <div class="card shadow-sm"><div class="table-responsive" tabindex="0" role="region" aria-label="Edit timesheet table">
   <table class="table table-sm align-middle mb-0">
     <thead class="table-light">
       <tr><th style="min-width:150px">Day</th><th style="min-width:190px">Type</th>
@@ -55,7 +56,7 @@
           <div class="small text-muted">{{ d.strftime('%d-%b-%Y') }}{% if is_holiday %} · {{ holidays[d] }}{% endif %}</div>
         </td>
         <td>
-          <select name="status_{{ d.isoformat() }}" class="form-select form-select-sm ts-type" data-day="{{ d.isoformat() }}">
+          <select name="status_{{ d.isoformat() }}" aria-label="Attendance type for {{ d.strftime('%d %B') }}" class="form-select form-select-sm ts-type" data-day="{{ d.isoformat() }}">
             <option value="">-- None --</option>
             {% for key, label in STATUS_LABELS.items() %}
               <option value="{{ key }}" {% if rec and rec.status==key %}selected{% endif %}>{{ label }}</option>
@@ -63,11 +64,11 @@
           </select>
         </td>
         <td>
-          <input type="number" step="0.5" min="0" max="24" name="hours_{{ d.isoformat() }}"
+          <input type="number" step="0.5" min="0" max="24" name="hours_{{ d.isoformat() }}" aria-label="Hours worked for {{ d.strftime('%d %B') }}"
                  class="form-control form-control-sm ts-hours" data-day="{{ d.isoformat() }}"
                  value="{{ rec.hours if rec and rec.hours else '' }}" placeholder="{{ full_day }}">
         </td>
-        <td><input name="note_{{ d.isoformat() }}" class="form-control form-control-sm" value="{{ rec.note if rec else '' }}"></td>
+        <td><input name="note_{{ d.isoformat() }}" aria-label="Work note for {{ d.strftime('%d %B') }}" class="form-control form-control-sm" value="{{ rec.note if rec else '' }}"></td>
         <td>
           {% if rec and rec.approved %}<span class="badge bg-success">Approved</span>
           {% elif rec %}<span class="badge bg-warning text-dark">Pending</span>

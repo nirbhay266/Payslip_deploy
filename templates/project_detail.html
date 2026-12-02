@@ -1,10 +1,11 @@
 {% extends "base.html" %}
+{% block title %}Project details{% endblock %}
 {% block content %}
 <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
-  <h3 class="mb-0">{{ p.name }}
+  <h1 class="page-title mb-0">{{ p.name }}
     {% set st = PROJECT_STATUS_MAP.get(p.status, ('Active','bg-success')) %}
     <span class="badge {{ st[1] }} align-middle">{{ st[0] }}</span>
-  </h3>
+  </h1>
   <div>
     <form method="post" action="{{ url_for('project_delete', pid=p.id) }}" class="d-inline"
           data-confirm="Delete this project and all its team assignments?">
@@ -22,34 +23,34 @@
       <form method="post" class="row g-2">
         <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
         <div class="col-12">
-          <label class="form-label small">Name</label>
-          <input name="name" value="{{ p.name }}" class="form-control form-control-sm">
+          <label for="field-name" class="form-label small">Name</label>
+          <input id="field-name" name="name" value="{{ p.name }}" class="form-control form-control-sm">
         </div>
         <div class="col-12">
-          <label class="form-label small">Client</label>
-          <input name="client" value="{{ p.client }}" class="form-control form-control-sm">
+          <label for="field-client" class="form-label small">Client</label>
+          <input id="field-client" name="client" value="{{ p.client }}" class="form-control form-control-sm">
         </div>
         <div class="col-12">
-          <label class="form-label small">Status</label>
-          <select name="status" class="form-select form-select-sm">
+          <label for="field-status" class="form-label small">Status</label>
+          <select id="field-status" name="status" class="form-select form-select-sm">
             {% for val, label, cls in PROJECT_STATUSES %}
               <option value="{{ val }}" {{ 'selected' if p.status==val }}>{{ label }}</option>
             {% endfor %}
           </select>
         </div>
         <div class="col-6">
-          <label class="form-label small">Start Date</label>
-          <input type="date" name="start_date" class="form-control form-control-sm"
+          <label for="field-start_date" class="form-label small">Start Date</label>
+          <input id="field-start_date" type="date" name="start_date" class="form-control form-control-sm"
                  value="{{ p.start_date.strftime('%Y-%m-%d') if p.start_date else '' }}">
         </div>
         <div class="col-6">
-          <label class="form-label small">End Date</label>
-          <input type="date" name="end_date" class="form-control form-control-sm"
+          <label for="field-end_date" class="form-label small">End Date</label>
+          <input id="field-end_date" type="date" name="end_date" class="form-control form-control-sm"
                  value="{{ p.end_date.strftime('%Y-%m-%d') if p.end_date else '' }}">
         </div>
         <div class="col-12">
-          <label class="form-label small">Description</label>
-          <textarea name="description" rows="2" class="form-control form-control-sm">{{ p.description }}</textarea>
+          <label for="field-description" class="form-label small">Description</label>
+          <textarea id="field-description" name="description" rows="2" class="form-control form-control-sm">{{ p.description }}</textarea>
         </div>
         <div class="col-12"><button class="btn btn-primary btn-sm">Save Changes</button></div>
       </form>
@@ -61,7 +62,7 @@
     {% set past = p.assignments | rejectattr('active') | list %}
     <div class="card shadow-sm mb-3"><div class="card-body">
       <h6 class="text-primary">Current Team <span class="badge bg-secondary">{{ current|length }}</span></h6>
-      <div class="table-responsive">
+      <div class="table-responsive" tabindex="0" role="region" aria-label="Project details table">
       <table class="table table-sm align-middle mb-3">
         <thead class="table-light"><tr><th>Code</th><th>Name</th><th>Role</th><th>Since</th><th></th></tr></thead>
         <tbody>
@@ -116,7 +117,7 @@
     {% if past %}
     <div class="card shadow-sm"><div class="card-body">
       <h6 class="text-primary">Past Members (History)</h6>
-      <div class="table-responsive">
+      <div class="table-responsive" tabindex="0" role="region" aria-label="Project details table">
       <table class="table table-sm align-middle mb-0">
         <thead class="table-light"><tr><th>Code</th><th>Name</th><th>Role</th><th>From</th><th>To</th></tr></thead>
         <tbody>

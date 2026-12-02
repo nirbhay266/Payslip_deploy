@@ -1,9 +1,10 @@
 {% extends "base.html" %}
+{% block title %}Payslip details{% endblock %}
 {% block content %}
 {% set is_trainee = (emp.employment_type or '')|lower in ['trainee', 'intern', 'probation'] %}
 {% set doc_label = 'Stipend Slip' if is_trainee else 'Payslip' %}
 <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
-  <h3 class="mb-0">{{ doc_label }} - {{ month_name(ps.month) }} {{ ps.year }}</h3>
+  <h1 class="page-title mb-0">{{ doc_label }} - {{ month_name(ps.month) }} {{ ps.year }}</h1>
   <a href="{{ url_for('payslip_pdf', ps_id=ps.id) }}" class="btn btn-primary btn-sm">Download PDF</a>
 </div>
 
@@ -17,7 +18,7 @@
     </div>
     <div class="fw-semibold mt-1">{{ doc_label }} for {{ month_name(ps.month) }} {{ ps.year }}</div>
     {% if is_trainee %}<div class="small text-muted fst-italic">Trainee / Intern - stipend during training period</div>{% endif %}
-    {% if ps.status=='paid' %}<span class="badge bg-success">PAID on {{ ps.paid_at.strftime('%d-%b-%Y') }}</span>
+    {% if ps.status=='paid' %}<span class="badge bg-success">Paid{% if ps.paid_at %} on {{ ps.paid_at.strftime('%d %b %Y') }}{% endif %}</span>
     {% else %}<span class="badge bg-warning text-dark">Generated</span>{% endif %}
     {% if ps.emailed_at %}<span class="badge bg-info text-dark">Emailed</span>{% endif %}
   </div>

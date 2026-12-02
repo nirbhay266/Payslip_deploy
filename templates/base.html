@@ -3,67 +3,65 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{{ COMPANY_NAME }} - Payslip System</title>
+  <title>{% block title %}Payroll &amp; HR{% endblock %} | {{ COMPANY_NAME }}</title>
   <link href="{{ url_for('static', filename='vendor/bootstrap.min.css') }}" rel="stylesheet">
   <link href="{{ url_for('static', filename='style.css') }}" rel="stylesheet">
 </head>
 <body>
+<a class="skip-link visually-hidden-focusable position-absolute start-0 top-0 bg-white p-2 no-print" href="#main-content">Skip to content</a>
+{% macro nav_link(endpoint, label, class_name='nav-link', related=()) %}
+  {% set active = request.endpoint == endpoint or request.endpoint in related %}
+  <a class="{{ class_name }}{% if active %} active{% endif %}" href="{{ url_for(endpoint) }}"{% if active %} aria-current="page"{% endif %}>{{ label }}</a>
+{% endmacro %}
 {% if current_user.is_authenticated %}
-<nav class="navbar navbar-expand-lg navbar-dark app-navbar">
+<nav class="navbar navbar-expand-xl navbar-dark app-navbar" aria-label="Main navigation">
   <div class="container-fluid">
-    <a class="navbar-brand fw-bold" href="{{ url_for('index') }}">
-      <span>Z-N<span class="brand-x">xt</span> Payslip</span></a>
-    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav">
+    <a class="navbar-brand" href="{{ url_for('index') }}"><span class="brand-mark" aria-hidden="true">Z</span>Z-Nxt HR</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav"
+            aria-controls="nav" aria-expanded="false" aria-label="Toggle navigation">
       <span class="navbar-toggler-icon"></span>
     </button>
     <div class="collapse navbar-collapse" id="nav">
       <ul class="navbar-nav me-auto">
         {% if current_user.role == 'admin' %}
-          <li class="nav-item"><a class="nav-link" href="{{ url_for('admin_dashboard') }}">Dashboard</a></li>
-
+          <li class="nav-item">{{ nav_link('admin_dashboard', 'Dashboard') }}</li>
           <li class="nav-item dropdown">
-            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Employees</a>
+            <button class="nav-link dropdown-toggle{% if request.endpoint in ('employees', 'employee_detail', 'employee_form', 'projects', 'project_detail', 'letters', 'letter_new', 'letter_new_candidate') %} active{% endif %}" type="button" data-bs-toggle="dropdown" aria-expanded="false">People &amp; projects</button>
             <ul class="dropdown-menu">
-              <li><a class="dropdown-item" href="{{ url_for('employees') }}">All Employees</a></li>
-              <li><a class="dropdown-item" href="{{ url_for('attendance_review') }}">Timesheets &amp; Approvals</a></li>
-              <li><a class="dropdown-item" href="{{ url_for('projects') }}">Projects</a></li>
+              <li>{{ nav_link('employees', 'Employee directory', 'dropdown-item', ('employee_detail', 'employee_form')) }}</li>
+              <li>{{ nav_link('projects', 'Projects & assignments', 'dropdown-item', ('project_detail',)) }}</li>
+              <li>{{ nav_link('letters', 'HR letters', 'dropdown-item', ('letter_new', 'letter_new_candidate')) }}</li>
             </ul>
           </li>
-
+          <li class="nav-item">{{ nav_link('attendance_review', 'Attendance', related=('admin_timesheet',)) }}</li>
+          <li class="nav-item">{{ nav_link('payroll', 'Payroll', related=('view_payslip',)) }}</li>
           <li class="nav-item dropdown">
-            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Payroll</a>
+            <button class="nav-link dropdown-toggle{% if request.endpoint in ('holidays', 'activity_log', 'settings') %} active{% endif %}" type="button" data-bs-toggle="dropdown" aria-expanded="false">Administration</button>
             <ul class="dropdown-menu">
-              <li><a class="dropdown-item" href="{{ url_for('payroll') }}">Payroll &amp; Payslips</a></li>
-              <li><a class="dropdown-item" href="{{ url_for('holidays') }}">Holidays</a></li>
-            </ul>
-          </li>
-
-          <li class="nav-item"><a class="nav-link" href="{{ url_for('letters') }}">Letters</a></li>
-
-          <li class="nav-item dropdown">
-            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Admin</a>
-            <ul class="dropdown-menu">
-              <li><a class="dropdown-item" href="{{ url_for('activity_log') }}">Activity Log</a></li>
-              <li><a class="dropdown-item" href="{{ url_for('settings') }}">Settings</a></li>
+              <li>{{ nav_link('holidays', 'Company holidays', 'dropdown-item') }}</li>
+              <li>{{ nav_link('activity_log', 'Activity log', 'dropdown-item') }}</li>
+              <li>{{ nav_link('settings', 'Settings', 'dropdown-item') }}</li>
             </ul>
           </li>
         {% else %}
-          <li class="nav-item"><a class="nav-link" href="{{ url_for('my_attendance') }}">My Timesheet</a></li>
-          <li class="nav-item"><a class="nav-link" href="{{ url_for('my_payslips') }}">My Payslips</a></li>
+          <li class="nav-item">{{ nav_link('my_attendance', 'My timesheet') }}</li>
+          <li class="nav-item">{{ nav_link('my_payslips', 'My payslips', related=('view_payslip',)) }}</li>
         {% endif %}
       </ul>
-      <span class="user-chip me-2">
-        <span class="avatar">{{ current_user.name[0]|upper if current_user.name else '?' }}</span>
-        <span class="d-flex flex-column">
-          <span class="u-name">{{ current_user.name }}</span>
-          <span class="u-role">{{ current_user.role }}</span>
+      <div class="account-actions">
+        <span class="user-chip">
+          <span class="avatar" aria-hidden="true">{{ current_user.name[0]|upper if current_user.name else '?' }}</span>
+          <span class="d-flex flex-column">
+            <span class="u-name">{{ current_user.name }}</span>
+            <span class="u-role">{{ current_user.role }}</span>
+          </span>
         </span>
-      </span>
-      <a class="btn btn-sm btn-outline-light me-2" href="{{ url_for('change_password') }}">Change Password</a>
-      <form method="post" action="{{ url_for('logout') }}" class="m-0">
-        <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
-        <button type="submit" class="btn btn-sm btn-outline-light">Logout</button>
-      </form>
+        <a class="btn btn-sm btn-outline-light" href="{{ url_for('change_password') }}">Change password</a>
+        <form method="post" action="{{ url_for('logout') }}" class="m-0">
+          <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn btn-sm btn-outline-light">Sign out</button>
+        </form>
+      </div>
     </div>
   </div>
 </nav>
@@ -82,7 +80,7 @@
   {% endwith %}
 </div>
 
-<main class="app-main">
+<main class="app-main" id="main-content" tabindex="-1">
   <div class="container my-4">
     {% block content %}{% endblock %}
   </div>
@@ -90,51 +88,23 @@
 
 {% if current_user.is_authenticated %}
 <footer class="app-footer no-print">
-  {{ COMPANY_NAME }} &middot; Payslip &amp; Attendance System &middot;
+  {{ COMPANY_NAME }} &middot; Payroll &amp; HR portal &middot;
   <a href="{{ url_for('index') }}">Home</a>
 </footer>
 {% endif %}
 
 <!-- Smooth custom confirm dialog (replaces the browser's native confirm() box). -->
-<div class="confirm-backdrop no-print" id="confirmBackdrop" aria-hidden="true">
-  <div class="confirm-box" role="dialog" aria-modal="true" aria-labelledby="confirmMsg">
-    <div class="confirm-box__head">
-      <span class="confirm-box__icon" aria-hidden="true">!</span>
-      <h5 class="confirm-box__title">Please confirm</h5>
-    </div>
-    <p class="confirm-box__msg" id="confirmMsg"></p>
-    <div class="confirm-box__actions">
-      <button type="button" class="btn btn-light" id="confirmCancel">Cancel</button>
-      <button type="button" class="btn btn-primary" id="confirmOk">Yes, continue</button>
-    </div>
+<dialog class="confirm-box no-print" id="confirmDialog" aria-labelledby="confirmTitle" aria-describedby="confirmMsg">
+  <h2 class="confirm-box__title mb-2" id="confirmTitle">Confirm action</h2>
+  <p class="confirm-box__msg" id="confirmMsg"></p>
+  <div class="confirm-box__actions">
+    <button type="button" class="btn btn-light" id="confirmCancel" autofocus>Cancel</button>
+    <button type="button" class="btn btn-primary" id="confirmOk">Continue</button>
   </div>
-</div>
+</dialog>
 
 <script src="{{ url_for('static', filename='vendor/bootstrap.bundle.min.js') }}"></script>
 <script>
-  // Smooth navbar dropdowns: open on hover, auto-close shortly after the cursor
-  // leaves the menu (desktop only). Click still works and mobile keeps tap-to-open.
-  (function () {
-    if (!window.bootstrap) return;
-    var DESKTOP = 992;
-    document.querySelectorAll('.app-navbar .nav-item.dropdown').forEach(function (item) {
-      var toggle = item.querySelector('[data-bs-toggle="dropdown"]');
-      if (!toggle) return;
-      var dd = bootstrap.Dropdown.getOrCreateInstance(toggle);
-      var timer;
-      item.addEventListener('mouseenter', function () {
-        if (window.innerWidth < DESKTOP) return;
-        clearTimeout(timer);
-        dd.show();
-      });
-      item.addEventListener('mouseleave', function () {
-        if (window.innerWidth < DESKTOP) return;
-        clearTimeout(timer);
-        timer = setTimeout(function () { dd.hide(); }, 160);
-      });
-    });
-  })();
-
   // ---- Toast notifications: gentle entrance + auto-dismiss ----------------
   (function () {
     var stack = document.getElementById('toastStack');
@@ -147,15 +117,15 @@
     Array.prototype.forEach.call(stack.querySelectorAll('.app-toast'), function (t, i) {
       // stagger the entrance a touch so multiple toasts feel smooth
       setTimeout(function () { t.classList.add('is-in'); }, 60 + i * 90);
-      var life = 4600 + i * 400;
-      var timer = setTimeout(function () { dismiss(t); }, life);
+      var persistent = t.matches('.app-toast--danger, .app-toast--warning');
+      var timer = persistent ? null : setTimeout(function () { dismiss(t); }, 7000);
       t.querySelector('.app-toast__close').addEventListener('click', function () {
         clearTimeout(timer); dismiss(t);
       });
       // pause auto-dismiss while hovered
       t.addEventListener('mouseenter', function () { clearTimeout(timer); });
       t.addEventListener('mouseleave', function () {
-        timer = setTimeout(function () { dismiss(t); }, 1800);
+        if (!persistent) timer = setTimeout(function () { dismiss(t); }, 3000);
       });
     });
   })();
@@ -163,24 +133,19 @@
   // ---- Custom confirm dialog for any form/button with [data-confirm] ------
   // Usage:  <form ... data-confirm="Are you sure?">  or a submit button with it.
   (function () {
-    var backdrop = document.getElementById('confirmBackdrop');
+    var dialog = document.getElementById('confirmDialog');
     var msgEl = document.getElementById('confirmMsg');
     var okBtn = document.getElementById('confirmOk');
     var cancelBtn = document.getElementById('confirmCancel');
-    if (!backdrop) return;
+    if (!dialog) return;
     var pending = null;   // { form, submitter }
 
     function open(message) {
       msgEl.textContent = message || 'Are you sure you want to continue?';
-      backdrop.classList.add('is-open');
-      backdrop.setAttribute('aria-hidden', 'false');
-      setTimeout(function () { okBtn.focus(); }, 40);
+      dialog.showModal();
     }
-    function close() {
-      backdrop.classList.remove('is-open');
-      backdrop.setAttribute('aria-hidden', 'true');
-      pending = null;
-    }
+
+    dialog.addEventListener('close', function () { pending = null; });
 
     document.addEventListener('submit', function (e) {
       var form = e.target;
@@ -195,18 +160,13 @@
     }, true);
 
     okBtn.addEventListener('click', function () {
-      if (!pending) { close(); return; }
+      if (!pending) return;
       var form = pending.form, submitter = pending.submitter;
-      close();
+      dialog.close();
       form.__confirmed = true;
-      if (form.requestSubmit) { form.requestSubmit(submitter || undefined); }
-      else { form.submit(); }
+      form.requestSubmit(submitter || undefined);
     });
-    cancelBtn.addEventListener('click', close);
-    backdrop.addEventListener('click', function (e) { if (e.target === backdrop) close(); });
-    document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && backdrop.classList.contains('is-open')) close();
-    });
+    cancelBtn.addEventListener('click', function () { dialog.close(); });
   })();
 </script>
 </body>

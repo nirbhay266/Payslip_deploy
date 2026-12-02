@@ -1,15 +1,16 @@
 {% extends "base.html" %}
+{% block title %}Activity log{% endblock %}
 {% block content %}
 <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
-  <h3 class="mb-0">Activity Log</h3>
+  <h1 class="page-title mb-0">Activity Log</h1>
   <span class="text-muted small">Showing {{ shown }} of {{ total }} recorded action(s) &middot; newest first &middot; times in UTC</span>
 </div>
 
 <div class="card shadow-sm mb-3"><div class="card-body">
   <form method="get" action="{{ url_for('activity_log') }}" autocomplete="off" class="row g-2 align-items-end">
     <div class="col-md-3">
-      <label class="form-label small mb-1">Action</label>
-      <select name="action" class="form-select form-select-sm">
+      <label for="field-action" class="form-label small mb-1">Action</label>
+      <select id="field-action" name="action" class="form-select form-select-sm">
         <option value="">All actions</option>
         {% for a in actions %}
           <option value="{{ a }}" {% if a==f_action %}selected{% endif %}>{{ a }}</option>
@@ -17,12 +18,12 @@
       </select>
     </div>
     <div class="col-md-3">
-      <label class="form-label small mb-1">Who (name / code)</label>
-      <input name="actor" value="{{ f_actor }}" class="form-control form-control-sm" placeholder="e.g. Admin">
+      <label for="field-actor" class="form-label small mb-1">Who (name / code)</label>
+      <input id="field-actor" name="actor" value="{{ f_actor }}" class="form-control form-control-sm" placeholder="e.g. Admin">
     </div>
     <div class="col-md-4">
-      <label class="form-label small mb-1">Search details / target</label>
-      <input name="q" value="{{ f_q }}" class="form-control form-control-sm" placeholder="e.g. July, Bonus, employee name">
+      <label for="field-q" class="form-label small mb-1">Search details / target</label>
+      <input id="field-q" name="q" value="{{ f_q }}" class="form-control form-control-sm" placeholder="e.g. July, Bonus, employee name">
     </div>
     <div class="col-md-2 d-grid gap-2">
       <button type="submit" class="btn btn-primary btn-sm">Filter</button>
@@ -35,7 +36,7 @@
 </div></div>
 
 <div class="card shadow-sm"><div class="card-body p-0">
-  <div class="table-responsive">
+  <div class="table-responsive" tabindex="0" role="region" aria-label="Activity log table">
     <table class="table table-sm table-hover align-middle mb-0">
       <thead>
         <tr>

@@ -1,8 +1,9 @@
 {% extends "base.html" %}
+{% block title %}My timesheet{% endblock %}
 {% block content %}
 
 <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
-  <h3 class="mb-0">My Weekly Timesheet</h3>
+  <h1 class="page-title mb-0">My Weekly Timesheet</h1>
   <span class="text-muted small">Logged in as <b>{{ current_user.name }}</b> ({{ current_user.emp_code }})</span>
 </div>
 
@@ -83,7 +84,7 @@
     <span class="small text-muted">Choose a type for each day, then Save.</span>
   </div>
 
-  <div class="card shadow-sm"><div class="table-responsive">
+  <div class="card shadow-sm"><div class="table-responsive" tabindex="0" role="region" aria-label="My timesheet table">
   <table class="table align-middle mb-0" id="ts">
     <thead class="table-light">
       <tr>
@@ -128,7 +129,7 @@
             <div class="small text-muted">{{ d.strftime('%d-%b-%Y') }}{% if d==today %} · Today{% endif %}</div>
           </td>
           <td>
-            <select name="status_{{ d.isoformat() }}" class="form-select form-select-sm ts-type"
+            <select name="status_{{ d.isoformat() }}" aria-label="Attendance type for {{ d.strftime('%d %B') }}" class="form-select form-select-sm ts-type"
                     data-day="{{ d.isoformat() }}" {% if locked %}disabled{% endif %}>
               <option value="">-- Select --</option>
               {% for key, label in STATUS_LABELS.items() %}
@@ -139,13 +140,13 @@
             </select>
           </td>
           <td>
-            <input type="number" step="0.5" min="0" max="24" name="hours_{{ d.isoformat() }}"
+            <input type="number" step="0.5" min="0" max="24" name="hours_{{ d.isoformat() }}" aria-label="Hours worked for {{ d.strftime('%d %B') }}"
                    class="form-control form-control-sm ts-hours" data-day="{{ d.isoformat() }}"
                    value="{{ rec.hours if rec and rec.hours else '' }}"
                    placeholder="{{ full_day }}" {% if locked %}disabled{% endif %}>
           </td>
           <td>
-            <input type="text" name="note_{{ d.isoformat() }}" class="form-control form-control-sm"
+            <input type="text" name="note_{{ d.isoformat() }}" aria-label="Work note for {{ d.strftime('%d %B') }}" class="form-control form-control-sm"
                    value="{{ rec.note if rec else '' }}" placeholder="e.g. Client report, bug fixes..."
                    {% if locked %}disabled{% endif %}>
           </td>

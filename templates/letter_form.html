@@ -1,7 +1,8 @@
 {% extends "base.html" %}
+{% block title %}Create HR letter{% endblock %}
 {% block content %}
 <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
-  <h3 class="mb-0">{{ title }}</h3>
+  <h1 class="page-title mb-0">{{ title }}</h1>
   <a href="{{ url_for('letters') }}" class="btn btn-outline-secondary btn-sm">&larr; Back to Letters</a>
 </div>
 
