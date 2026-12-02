@@ -6,6 +6,7 @@
 {% if grouped %}
   {% for eid, g in grouped.items() %}
   <form method="post" action="{{ url_for('approve_attendance', emp_id=eid) }}">
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
   <div class="card shadow-sm mb-3">
     <div class="card-header d-flex justify-content-between align-items-center">
       <span><b>{{ g.emp.name }}</b> <span class="small text-muted">({{ g.emp.emp_code }}) · CL: {{ g.emp.cl_balance }} · EL: {{ g.emp.el_balance }}</span></span>

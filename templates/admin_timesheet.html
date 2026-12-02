@@ -33,6 +33,7 @@
 </div>
 
 <form method="post">
+  <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
   <input type="hidden" name="month" value="{{ sel_month }}">
   <input type="hidden" name="year" value="{{ sel_year }}">
   <div class="card shadow-sm"><div class="table-responsive">

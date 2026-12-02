@@ -23,6 +23,7 @@ import json
 import os
 import random
 import re
+import secrets
 import shutil
 import smtplib
 import sqlite3
@@ -32,7 +33,7 @@ from datetime import date, datetime, timedelta
 from email.message import EmailMessage
 
 from flask import (Flask, abort, flash, redirect, render_template, request,
-                   send_file, send_from_directory, url_for)
+                   send_file, send_from_directory, session, url_for)
 from flask_login import (LoginManager, UserMixin, current_user, login_required,
                          login_user, logout_user)
 from flask_sqlalchemy import SQLAlchemy
@@ -82,6 +83,29 @@ _secret_key = os.environ.get("SECRET_KEY", "").strip()
 if APP_ENV == "production" and not _secret_key:
     raise RuntimeError("SECRET_KEY must be set when APP_ENV=production.")
 app.config["SECRET_KEY"] = _secret_key or "znxt-secret-change-this-in-production"
+app.config["SESSION_COOKIE_SECURE"] = APP_ENV == "production"
+app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
+
+
+@app.template_global()
+def csrf_token():
+    token = session.get("_csrf_token")
+    if token is None:
+        token = secrets.token_urlsafe(32)
+        session["_csrf_token"] = token
+    return token
+
+
+@app.before_request
+def validate_csrf():
+    if request.method in {"GET", "HEAD", "OPTIONS"} or request.endpoint is None:
+        return
+    expected = session.get("_csrf_token")
+    submitted = request.form.get("_csrf_token", "")
+    if not expected or not secrets.compare_digest(expected.encode(), submitted.encode()):
+        abort(400, description="This form has expired or is invalid. Reload the page and try again.")
+
+
 # Database: if a DATABASE_URL env var is set (hosted MySQL/Postgres) use it,
 # otherwise a local SQLite file (portable/dev). This lets the code run in both places.
 _db_url = os.environ.get("DATABASE_URL", "").strip()
@@ -1336,6 +1360,7 @@ def login():
         if user is None:
             user = Employee.query.filter_by(email=login_id.lower()).first()
         if user and user.active and user.check_password(pw):
+            session.pop("_csrf_token", None)
             login_user(user)
             log_action("auth.login", "employee", user.id, user.name, "Logged in")
             return redirect(url_for("index"))
@@ -1376,11 +1401,12 @@ def forgot_password():
     return render_template("forgot_password.html")
 
 
-@app.route("/logout")
+@app.route("/logout", methods=["POST"])
 @login_required
 def logout():
     log_action("auth.logout", "employee", current_user.id, current_user.name, "Logged out")
     logout_user()
+    session.pop("_csrf_token", None)
     return redirect(url_for("login"))
 
 
@@ -2906,6 +2932,8 @@ def _build_xlsx(title, headers, rows, money_cols):
         is_total = any(str(v) == "TOTAL" for v in r)
         for ci in range(len(headers)):
             cell = ws.cell(row=excel_row, column=ci + 1)
+            if isinstance(r[ci], str):
+                cell.data_type = "s"
             if ci in money_set and isinstance(r[ci], (int, float)):
                 cell.number_format = '#,##0.00'
             if is_total:
@@ -2930,7 +2958,14 @@ def _build_csv(title, headers, rows):
     w.writerow([])
     w.writerow(headers)
     for r in rows:
-        w.writerow(r)
+        w.writerow([
+            "'" + value
+            if isinstance(value, str)
+            and (value.startswith(("\t", "\r", "\n"))
+                 or value.lstrip().startswith(("=", "+", "-", "@", "＝", "＋", "－", "＠")))
+            else value
+            for value in r
+        ])
     return sio.getvalue().encode("utf-8-sig")   # BOM so Excel detects UTF-8
 
 

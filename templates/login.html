@@ -9,6 +9,7 @@
         <div class="fw-bold fs-5">Payslip &amp; Attendance System</div>
       </div>
       <form method="post">
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
         <div class="mb-3">
           <label class="form-label">Employee Code <span class="text-muted small">(or Email)</span></label>
           <input type="text" name="login_id" class="form-control" required autofocus

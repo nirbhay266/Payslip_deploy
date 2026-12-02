@@ -20,6 +20,7 @@
 <div class="d-flex flex-wrap gap-2 mb-3 align-items-center">
   <form method="post" class="m-0"
         data-confirm="Generate/update payslips for all employees this month? (Paid slips stay safe)">
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
     <input type="hidden" name="action" value="generate">
     <input type="hidden" name="month" value="{{ month }}">
     <input type="hidden" name="year" value="{{ year }}">
@@ -69,6 +70,7 @@
         <a href="{{ url_for('payslip_pdf', ps_id=s.id) }}" class="btn btn-sm btn-outline-primary">PDF</a>
         <form method="post" action="{{ url_for('email_payslip', ps_id=s.id) }}" class="d-inline"
               data-confirm="Email this payslip to {{ emp.email }}?">
+          <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
           <button class="btn btn-sm btn-outline-info">
             {% if s.emailed_at %}Re-send{% else %}Email{% endif %}
           </button>
@@ -81,6 +83,7 @@
         {% else %}
         <form method="post" action="{{ url_for('unmark_paid', ps_id=s.id) }}" class="d-inline"
               data-confirm="Revert this payslip to Generated? Payment details (ref/mode/proof) will be cleared.">
+          <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
           <button type="submit" class="btn btn-sm btn-outline-danger">Unmark Paid</button>
         </form>
         {% endif %}
@@ -116,6 +119,7 @@
   <div class="modal fade" id="pay{{ s.id }}" tabindex="-1">
     <div class="modal-dialog">
       <form method="post" action="{{ url_for('mark_paid', ps_id=s.id) }}" enctype="multipart/form-data" class="modal-content">
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
         <div class="modal-header">
           <h5 class="modal-title">Mark Paid — {{ emp.name }} ({{ month_name(month) }} {{ year }})</h5>
           <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
@@ -177,6 +181,7 @@
                 <td class="text-end">
                   <form method="post" action="{{ url_for('delete_adjustment', adj_id=a.id) }}"
                         data-confirm="Remove this earning and update the payslip?">
+                    <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
                     <button class="btn btn-sm btn-outline-danger">Remove</button>
                   </form>
                 </td>
@@ -189,6 +194,7 @@
           {% endif %}
 
           <form method="post" action="{{ url_for('add_adjustment') }}" class="border-top pt-3">
+            <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
             <input type="hidden" name="employee_id" value="{{ emp.id }}">
             <input type="hidden" name="year" value="{{ year }}">
             <input type="hidden" name="month" value="{{ month }}">

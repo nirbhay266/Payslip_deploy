@@ -8,6 +8,7 @@
   <div>
     <form method="post" action="{{ url_for('project_delete', pid=p.id) }}" class="d-inline"
           data-confirm="Delete this project and all its team assignments?">
+      <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
       <button class="btn btn-outline-danger btn-sm">Delete</button>
     </form>
     <a href="{{ url_for('projects') }}" class="btn btn-outline-secondary btn-sm">← Back</a>
@@ -19,6 +20,7 @@
     <div class="card shadow-sm"><div class="card-body">
       <h6 class="text-primary">Project Details</h6>
       <form method="post" class="row g-2">
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
         <div class="col-12">
           <label class="form-label small">Name</label>
           <input name="name" value="{{ p.name }}" class="form-control form-control-sm">
@@ -72,10 +74,12 @@
             <td class="text-end text-nowrap">
               <form method="post" action="{{ url_for('assignment_end', aid=a.id) }}" class="d-inline"
                     data-confirm="End {{ a.employee.name }}'s assignment on this project today? (kept in history)">
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
                 <button class="btn btn-sm btn-outline-warning">End</button>
               </form>
               <form method="post" action="{{ url_for('assignment_remove', aid=a.id) }}" class="d-inline"
                     data-confirm="Permanently delete this assignment record? Use only if it was a mistake.">
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
                 <button class="btn btn-sm btn-outline-danger">×</button>
               </form>
             </td>
@@ -89,6 +93,7 @@
 
       <h6 class="text-primary">Assign an Employee</h6>
       <form method="post" action="{{ url_for('assign') }}" class="row g-2">
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
         <input type="hidden" name="project_id" value="{{ p.id }}">
         <div class="col-md-4">
           <select name="employee_id" class="form-select form-select-sm" required>

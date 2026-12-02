@@ -91,10 +91,12 @@
             <a href="{{ url_for('letter_download', lid=l.id) }}" class="btn btn-outline-primary btn-sm">Download</a>
             <form method="post" action="{{ url_for('letter_email', lid=l.id) }}" class="d-inline"
                   data-confirm="Email this letter to the employee?">
+              <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
               <button class="btn btn-outline-success btn-sm">Email</button>
             </form>
             <form method="post" action="{{ url_for('letter_delete', lid=l.id) }}" class="d-inline"
                   data-confirm="Delete this letter permanently?">
+              <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
               <button class="btn btn-outline-danger btn-sm">Delete</button>
             </form>
           </td>

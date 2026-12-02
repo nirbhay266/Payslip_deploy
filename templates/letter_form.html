@@ -15,6 +15,7 @@
 {% endif %}
 
 <form method="post" action="{{ url_for('letter_create') }}">
+  <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
   <input type="hidden" name="emp_id" value="{{ emp.id if emp else '' }}">
   <input type="hidden" name="type" value="{{ ltype }}">
 

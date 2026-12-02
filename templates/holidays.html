@@ -7,6 +7,7 @@
     <div class="card shadow-sm"><div class="card-body">
       <h6>Add Holiday</h6>
       <form method="post">
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
         <div class="mb-2"><label class="form-label">Date</label>
           <input type="date" name="date" class="form-control" required></div>
         <div class="mb-2"><label class="form-label">Name (e.g. Diwali)</label>
@@ -17,6 +18,7 @@
       <h6>Quick load</h6>
       <p class="small text-muted mb-2">Load the standard national holidays (fixed dates). Add festivals (Holi, Diwali, etc.) manually since their dates change every year.</p>
       <form method="post" action="{{ url_for('load_standard_holidays') }}" class="d-flex gap-2">
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
         <input type="number" name="year" class="form-control form-control-sm" style="width:110px"
                value="{{ current_year }}" min="2020" max="2100">
         <button class="btn btn-outline-primary btn-sm">Load Indian Holidays</button>
@@ -35,6 +37,7 @@
           <td class="text-end">
             <form method="post" action="{{ url_for('delete_holiday', hid=h.id) }}"
                   data-confirm="Delete this holiday?">
+              <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
               <button class="btn btn-sm btn-outline-danger">Delete</button>
             </form>
           </td>

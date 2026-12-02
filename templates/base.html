@@ -60,7 +60,10 @@
         </span>
       </span>
       <a class="btn btn-sm btn-outline-light me-2" href="{{ url_for('change_password') }}">Change Password</a>
-      <a class="btn btn-sm btn-outline-light" href="{{ url_for('logout') }}">Logout</a>
+      <form method="post" action="{{ url_for('logout') }}" class="m-0">
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn btn-sm btn-outline-light">Logout</button>
+      </form>
     </div>
   </div>
 </nav>

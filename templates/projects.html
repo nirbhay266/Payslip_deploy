@@ -8,6 +8,7 @@
 <div class="collapse mb-3" id="addProject">
   <div class="card card-body shadow-sm">
     <form method="post" class="row g-2">
+      <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
       <div class="col-md-4">
         <label class="form-label small">Project Name *</label>
         <input name="name" class="form-control form-control-sm" required>

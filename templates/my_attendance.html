@@ -72,6 +72,7 @@
 </div>
 
 <form method="post">
+  <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
   <input type="hidden" name="week" value="{{ days[0].isoformat() }}">
 
   <!-- Quick fill helper -->
